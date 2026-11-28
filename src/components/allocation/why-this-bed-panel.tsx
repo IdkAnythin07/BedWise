@@ -173,7 +173,7 @@ export function WhyThisBedPanel({
           {explanationResult ? (
             <div
               aria-live="polite"
-              className="flex flex-col gap-2 rounded-xl border border-border-default bg-surface-card p-3.5"
+              className="flex flex-col gap-2 rounded-xl border border-border-default bg-surface-card p-3.5 animate-bedwise-page-enter motion-reduce:animate-none"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge variant="info">

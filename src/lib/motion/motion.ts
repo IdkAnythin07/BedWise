@@ -19,7 +19,9 @@ export const motionClasses = {
     "transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
   fade: "transition-opacity duration-200 ease-out motion-reduce:transition-none",
   interactive:
-    "transition-[opacity,transform,background-color,border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none",
+    "transition-[opacity,transform,background-color,border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none motion-reduce:transform-none",
+  cardHover:
+    "transition-[opacity,transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-card motion-reduce:transition-none motion-reduce:transform-none",
 } as const;
 
 /**

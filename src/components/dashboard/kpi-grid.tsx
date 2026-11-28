@@ -7,6 +7,7 @@ import {
   Users,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui";
+import { motionClasses } from "@/lib/motion";
 import { AnimatedNumber } from "./animated-number";
 
 export interface KpiGridProps {
@@ -90,7 +91,7 @@ export function KpiGrid({
         {items.map((item) => {
           const Icon = item.icon;
           return (
-            <Card key={item.label} className="shadow-soft">
+            <Card key={item.label} className={`shadow-soft ${motionClasses.cardHover}`}>
               <CardContent className="flex flex-col gap-3 p-5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-medium text-ink-muted">

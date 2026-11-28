@@ -47,7 +47,7 @@ export const SheetContent = forwardRef<
         ref={ref}
         className={cn(
           "fixed z-50 flex flex-col border-border-subtle bg-surface-card p-6 text-ink-primary shadow-elevated overflow-y-auto",
-          motionClasses.fadeTransform,
+          "animate-bedwise-sheet-enter motion-reduce:animate-none",
           sideClasses[side],
           className,
         )}

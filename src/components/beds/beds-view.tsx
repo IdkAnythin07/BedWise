@@ -15,6 +15,7 @@ import {
 } from "@/components/ui";
 import { DEMO_DEPARTMENTS } from "@/data/demo";
 import { useBeds } from "@/lib/data";
+import { motionClasses } from "@/lib/motion";
 import { useFilters } from "@/lib/utils";
 import type { Bed } from "@/types";
 import { BedDetailDrawer } from "./bed-detail-drawer";
@@ -248,7 +249,7 @@ export function BedsView() {
                     key={bed.id}
                     type="button"
                     onClick={() => setSelectedBed(bed)}
-                    className="flex min-h-24 flex-col items-start justify-between gap-2 rounded-2xl border border-border-subtle bg-surface-card p-4 text-left shadow-soft hover:border-brand-accent cursor-pointer"
+                    className={`flex min-h-24 flex-col items-start justify-between gap-2 rounded-2xl border border-border-subtle bg-surface-card p-4 text-left shadow-soft hover:border-brand-accent cursor-pointer ${motionClasses.cardHover}`}
                   >
                     <div className="flex w-full items-center justify-between gap-2">
                       <span className="tabular-data font-mono text-base font-bold text-ink-primary">

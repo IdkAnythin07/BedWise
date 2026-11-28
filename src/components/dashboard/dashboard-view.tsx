@@ -10,6 +10,7 @@ import {
   EmptyState,
   ErrorState,
   Skeleton,
+  Spinner,
 } from "@/components/ui";
 import {
   getDataSourceMode,
@@ -29,7 +30,10 @@ import { formatWaitDuration } from "./time-format";
 
 function DashboardSkeleton() {
   return (
-    <div className="flex flex-col gap-6" aria-busy="true" aria-label="Taking your pulse...">
+    <div className="flex flex-col gap-6" aria-busy="true">
+      <div className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-surface-card px-5 py-3.5 shadow-soft">
+        <Spinner showLabel />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {Array.from({ length: 6 }).map((_, idx) => (
           <Card key={idx}>

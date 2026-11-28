@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui";
 import { BedStatusBadge } from "@/components/beds";
+import { motionClasses } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { Bed, Recommendation } from "@/types";
 
@@ -90,7 +91,8 @@ export function RecommendationList({
                   aria-selected={isSelected}
                   onClick={() => onSelectBed(rec.bedId)}
                   className={cn(
-                    "flex w-full flex-col gap-3 rounded-2xl border p-4 text-left transition-colors cursor-pointer",
+                    "flex w-full flex-col gap-3 rounded-2xl border p-4 text-left cursor-pointer",
+                    motionClasses.cardHover,
                     isSelected
                       ? "border-brand-primary bg-brand-tint/45 shadow-soft"
                       : "border-border-subtle bg-surface-card hover:bg-surface-subtle/60",

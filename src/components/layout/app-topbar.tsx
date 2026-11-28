@@ -150,7 +150,7 @@ export function AppTopbar() {
               <div
                 role="menu"
                 aria-label="User menu"
-                className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-border-subtle bg-surface-card p-2 shadow-elevated"
+                className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-border-subtle bg-surface-card p-2 shadow-elevated animate-bedwise-menu-enter motion-reduce:animate-none"
               >
                 <div className="border-b border-border-subtle px-3 py-2.5">
                   <p className="text-sm font-semibold text-ink-primary">
