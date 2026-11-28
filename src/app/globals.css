@@ -1,26 +1,274 @@
 @import "tailwindcss";
 
+/*
+ * BedWise Design Tokens
+ * ---------------------------------------------------------------------------
+ * Palette is anchored to #433878 (primary/text), #7E60BF (accent),
+ * #E4B1F0 (soft highlight), and #FFE1FF (page tint), with neutrals tinted
+ * toward #433878 and calm semantic status tokens.
+ *
+ * WCAG AA Contrast Notes (4.5:1 normal text, 3:1 large text & UI graphics):
+ * - #433878 on #FFFFFF (~10.0:1): PASSES AAA for all text sizes.
+ * - #433878 on #FCF9FE (~9.6:1):  PASSES AAA for all text sizes.
+ * - #433878 on #FFE1FF (~7.9:1):  PASSES AAA for all text sizes.
+ * - #433878 on #E4B1F0 (~5.2:1):  PASSES AA for normal text.
+ * - #2B2352 on #FFFFFF (~13.6:1): PASSES AAA for primary body ink.
+ * - #5F5489 on #FFFFFF (~6.7:1):  PASSES AA for secondary/muted body text.
+ * - #7E60BF on #FFFFFF (~4.7:1):  Borderline for small text; use for fills,
+ *   icons, borders, focus rings, and large text (18px+ / 14px+ bold).
+ * - #7E60BF on #FFE1FF (~3.7:1):  FAILS AA for normal text — NEVER use #7E60BF
+ *   as body text on #FFE1FF or #E4B1F0; use #433878 or #2B2352 instead.
+ * - #FFFFFF on #433878 (~10.0:1): PASSES AAA for primary button/badge labels.
+ * - #FFFFFF on #7E60BF (~4.7:1):  PASSES AA for large/bold UI labels; prefer
+ *   #433878 for primary filled actions where maximum legibility is needed.
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand */
+  --brand-primary: #433878;
+  --brand-primary-hover: #362c63;
+  --brand-accent: #7e60bf;
+  --brand-accent-hover: #6c4ead;
+  --brand-highlight: #e4b1f0;
+  --brand-tint: #ffe1ff;
+
+  /* Neutral surfaces (tinted toward #433878) */
+  --surface-canvas: #fcf9fe;
+  --surface-card: #ffffff;
+  --surface-subtle: #f6f0fa;
+  --surface-muted: #efe6f7;
+  --surface-overlay: rgba(43, 35, 82, 0.36);
+
+  /* Neutral inks (tinted toward #433878) */
+  --ink-primary: #2b2352;
+  --ink-secondary: #433878;
+  --ink-muted: #5f5489;
+  --ink-subtle: #786ca1;
+  --ink-on-primary: #ffffff;
+
+  /* Neutral borders (tinted toward #433878) */
+  --border-subtle: #e7ddf2;
+  --border-default: #d2c3e3;
+  --border-strong: #9f8cc0;
+
+  /* Focus ring */
+  --focus-ring: #7e60bf;
+
+  /* Status tokens: each includes bg, border, ink (WCAG AA on bg), and icon */
+  --status-available-bg: #ecfdf5;
+  --status-available-border: #a7f3d0;
+  --status-available-ink: #065f46;
+  --status-available-icon: #059669;
+
+  --status-occupied-bg: #f1eff8;
+  --status-occupied-border: #cfc6ea;
+  --status-occupied-ink: #433878;
+  --status-occupied-icon: #6c4ead;
+
+  --status-cleaning-bg: #fffbeb;
+  --status-cleaning-border: #fde68a;
+  --status-cleaning-ink: #92400e;
+  --status-cleaning-icon: #d97706;
+
+  --status-reserved-bg: #f5ecff;
+  --status-reserved-border: #d8b4fe;
+  --status-reserved-ink: #5b21b6;
+  --status-reserved-icon: #7e60bf;
+
+  --status-warning-bg: #fff7ed;
+  --status-warning-border: #fed7aa;
+  --status-warning-ink: #9a3412;
+  --status-warning-icon: #ea580c;
+
+  --status-critical-bg: #fef2f2;
+  --status-critical-border: #fecaca;
+  --status-critical-ink: #991b1b;
+  --status-critical-icon: #dc2626;
+
+  --status-success-bg: #ecfdf5;
+  --status-success-border: #a7f3d0;
+  --status-success-ink: #065f46;
+  --status-success-icon: #059669;
+
+  --status-info-bg: #eff6ff;
+  --status-info-border: #bfdbfe;
+  --status-info-ink: #1e40af;
+  --status-info-icon: #2563eb;
+
+  /* Soft plum-tinted shadows */
+  --shadow-soft: 0 2px 10px -2px rgba(67, 56, 120, 0.08),
+    0 1px 3px 0 rgba(67, 56, 120, 0.05);
+  --shadow-card: 0 8px 24px -6px rgba(67, 56, 120, 0.1),
+    0 2px 6px -1px rgba(67, 56, 120, 0.05);
+  --shadow-elevated: 0 16px 40px -10px rgba(67, 56, 120, 0.16),
+    0 4px 12px -2px rgba(67, 56, 120, 0.08);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Fonts */
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Brand */
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-hover: var(--brand-primary-hover);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-hover: var(--brand-accent-hover);
+  --color-brand-highlight: var(--brand-highlight);
+  --color-brand-tint: var(--brand-tint);
+
+  /* Surfaces */
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-card: var(--surface-card);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-overlay: var(--surface-overlay);
+
+  /* Inks */
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-ink-on-primary: var(--ink-on-primary);
+
+  /* Borders */
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+
+  /* Focus */
+  --color-focus-ring: var(--focus-ring);
+
+  /* Status */
+  --color-available-bg: var(--status-available-bg);
+  --color-available-border: var(--status-available-border);
+  --color-available-ink: var(--status-available-ink);
+  --color-available-icon: var(--status-available-icon);
+
+  --color-occupied-bg: var(--status-occupied-bg);
+  --color-occupied-border: var(--status-occupied-border);
+  --color-occupied-ink: var(--status-occupied-ink);
+  --color-occupied-icon: var(--status-occupied-icon);
+
+  --color-cleaning-bg: var(--status-cleaning-bg);
+  --color-cleaning-border: var(--status-cleaning-border);
+  --color-cleaning-ink: var(--status-cleaning-ink);
+  --color-cleaning-icon: var(--status-cleaning-icon);
+
+  --color-reserved-bg: var(--status-reserved-bg);
+  --color-reserved-border: var(--status-reserved-border);
+  --color-reserved-ink: var(--status-reserved-ink);
+  --color-reserved-icon: var(--status-reserved-icon);
+
+  --color-warning-bg: var(--status-warning-bg);
+  --color-warning-border: var(--status-warning-border);
+  --color-warning-ink: var(--status-warning-ink);
+  --color-warning-icon: var(--status-warning-icon);
+
+  --color-critical-bg: var(--status-critical-bg);
+  --color-critical-border: var(--status-critical-border);
+  --color-critical-ink: var(--status-critical-ink);
+  --color-critical-icon: var(--status-critical-icon);
+
+  --color-success-bg: var(--status-success-bg);
+  --color-success-border: var(--status-success-border);
+  --color-success-ink: var(--status-success-ink);
+  --color-success-icon: var(--status-success-icon);
+
+  --color-info-bg: var(--status-info-bg);
+  --color-info-border: var(--status-info-border);
+  --color-info-ink: var(--status-info-ink);
+  --color-info-icon: var(--status-info-icon);
+
+  /* Shadows */
+  --shadow-soft: var(--shadow-soft);
+  --shadow-card: var(--shadow-card);
+  --shadow-elevated: var(--shadow-elevated);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  font-size: 16px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible focus rings for keyboard navigation */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Tabular numbers utility for counts, metrics, and pseudonymous IDs */
+.tabular-data {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle pulse-skeleton shimmer (opacity only, disabled under reduced motion) */
+@keyframes bedwise-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-bedwise-pulse {
+  animation: bedwise-pulse 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Calm page enter transition (<= 200ms, opacity & transform only) */
+@keyframes bedwise-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-bedwise-page-enter {
+  animation: bedwise-page-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Calm pulse-line sweep for loading.tsx */
+@keyframes bedwise-pulse-line {
+  0% {
+    stroke-dashoffset: 320;
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.45;
+  }
+}
+
+.animate-bedwise-pulse-line {
+  stroke-dasharray: 320;
+  animation: bedwise-pulse-line 2s ease-in-out infinite;
+}
+
+/* Global prefers-reduced-motion handling */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

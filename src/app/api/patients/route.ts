@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
+import { createDemoDataset } from "@/data/demo";
 
 export async function GET() {
-  return NextResponse.json(
-    { message: "Placeholder route for /api/patients" },
-    { status: 501 },
-  );
+  const { patients } = createDemoDataset();
+  return NextResponse.json({ patients });
 }
