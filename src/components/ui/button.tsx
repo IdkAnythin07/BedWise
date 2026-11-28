@@ -73,7 +73,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {loading ? <Spinner size="sm" label={loadingLabel} /> : null}
-        <span>{children}</span>
+        {children}
       </button>
     );
   },
