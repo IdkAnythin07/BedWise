@@ -4,6 +4,7 @@ import type {
   AllocateInput,
   Allocation,
   Bed,
+  CreatePatientInput,
   Patient,
   ReleaseInput,
 } from "@/types";
@@ -17,6 +18,7 @@ export interface DataProvider {
   getActivity(): Promise<ActivityEvent[]>;
   allocate(input: AllocateInput): Promise<Allocation>;
   release(input: ReleaseInput): Promise<void>;
+  addPatient(input: CreatePatientInput): Promise<Patient>;
   subscribe(listener: () => void): () => void;
   resetDemo?: () => void;
 }

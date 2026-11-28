@@ -4,6 +4,7 @@ import type {
   AllocateInput,
   Allocation,
   Bed,
+  CreatePatientInput,
   Patient,
   ReleaseInput,
 } from "@/types";
@@ -63,6 +64,14 @@ export const liveProvider: DataProvider = {
       method: "PATCH",
       body: JSON.stringify(input),
     });
+  },
+
+  async addPatient(input: CreatePatientInput): Promise<Patient> {
+    const res = await fetchJson<{ patient: Patient }>("/api/patients", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+    return res.patient;
   },
 
   subscribe(listener: () => void): () => void {

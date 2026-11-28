@@ -165,3 +165,13 @@ export interface ReleaseInput {
   nextStatus?: "cleaning" | "available";
   actor?: string;
 }
+
+export interface CreatePatientInput {
+  id: string;
+  ageGroup: string;
+  priority: Priority;
+  preferredDepartmentId: string;
+  isolation: IsolationType;
+  requiredCare: CareRequirement[];
+  clinicalSummary: string;
+}

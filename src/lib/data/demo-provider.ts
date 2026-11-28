@@ -5,6 +5,7 @@ import type {
   AllocateInput,
   Allocation,
   Bed,
+  CreatePatientInput,
   Patient,
   ReleaseInput,
 } from "@/types";
@@ -197,6 +198,46 @@ export const demoProvider: DataProvider = {
       activity: [nextEvent, ...state.activity].slice(0, 30),
     });
     notify();
+  },
+
+  async addPatient(input: CreatePatientInput): Promise<Patient> {
+    const state = readState();
+    const normalizedId = input.id.trim().toUpperCase();
+    if (state.patients.some((p) => p.id.toUpperCase() === normalizedId)) {
+      throw new Error(`Patient ${normalizedId} already exists in the queue.`);
+    }
+
+    const now = new Date().toISOString();
+    const patient: Patient = {
+      id: normalizedId,
+      ageGroup: input.ageGroup,
+      priority: input.priority,
+      preferredDepartmentId: input.preferredDepartmentId,
+      isolation: input.isolation,
+      requiredCare: input.requiredCare,
+      status: "pending",
+      waitingSince: now,
+      clinicalSummary: input.clinicalSummary.trim(),
+    };
+
+    const nextEvent: ActivityEvent = {
+      id: `act-${Date.now()}`,
+      type: "patient_queued",
+      summary: `${patient.id} added to ${patient.preferredDepartmentId.toUpperCase()} queue (${patient.priority}).`,
+      actor: "Intake Desk",
+      timestamp: now,
+      patientId: patient.id,
+      departmentId: patient.preferredDepartmentId,
+    };
+
+    writeState({
+      ...state,
+      patients: [patient, ...state.patients],
+      activity: [nextEvent, ...state.activity].slice(0, 30),
+    });
+    notify();
+
+    return patient;
   },
 
   subscribe(listener: () => void): () => void {

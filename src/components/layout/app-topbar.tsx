@@ -6,7 +6,6 @@ import { ChevronDown, LogOut, Menu, RotateCcw, User } from "lucide-react";
 import {
   Badge,
   Button,
-  SearchInput,
   Sheet,
   SheetContent,
   SheetHeader,
@@ -21,6 +20,7 @@ import { dataProvider, getDataSourceMode } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { motionClasses } from "@/lib/motion";
 import { BrandMark, PrimaryNavLinks } from "./app-sidebar";
+import { TopbarSearch } from "./topbar-search";
 
 /**
  * Top bar with mobile navigation drawer, UI-only search input,
@@ -29,7 +29,6 @@ import { BrandMark, PrimaryNavLinks } from "./app-sidebar";
 export function AppTopbar() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
   const menuContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -89,13 +88,7 @@ export function AppTopbar() {
         </div>
 
         <div className="hidden flex-1 max-w-md sm:block">
-          <SearchInput
-            label="Search beds or patients"
-            hideLabel
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onClear={() => setSearchQuery("")}
-          />
+          <TopbarSearch instanceId="desktop" />
         </div>
 
         <div className="flex items-center gap-2.5 sm:gap-3">
@@ -188,13 +181,7 @@ export function AppTopbar() {
       </div>
 
       <div className="border-t border-border-subtle px-4 py-2.5 sm:hidden">
-        <SearchInput
-          label="Search beds or patients"
-          hideLabel
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          onClear={() => setSearchQuery("")}
-        />
+        <TopbarSearch instanceId="mobile" />
       </div>
     </header>
   );

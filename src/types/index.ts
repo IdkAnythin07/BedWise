@@ -10,6 +10,7 @@ export type {
   Bed,
   BedStatus,
   CareRequirement,
+  CreatePatientInput,
   Department,
   IsolationType,
   MatchResult,
