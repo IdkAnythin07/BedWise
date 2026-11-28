@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   MinusCircle,
+  Sparkles,
   XCircle,
 } from "lucide-react";
 import {
@@ -17,6 +18,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Input,
 } from "@/components/ui";
 import { evaluateHardConstraints } from "@/lib/allocation";
 import type { Bed, Patient, Recommendation, ScoreFactorStatus } from "@/types";
@@ -60,6 +62,13 @@ export function WhyThisBedPanel({
   allBeds,
 }: WhyThisBedPanelProps) {
   const [showExcluded, setShowExcluded] = useState(false);
+  const [question, setQuestion] = useState("");
+  const [explaining, setExplaining] = useState(false);
+  const [explainError, setExplainError] = useState<string | null>(null);
+  const [explanationResult, setExplanationResult] = useState<{
+    explanation: string;
+    source: "gemini" | "fallback";
+  } | null>(null);
 
   const excludedBeds = allBeds
     .filter((b) => b.status !== "occupied")
@@ -68,6 +77,57 @@ export function WhyThisBedPanel({
       evalResult: evaluateHardConstraints(patient, b),
     }))
     .filter((item) => !item.evalResult.passed);
+
+  async function handleExplain() {
+    setExplaining(true);
+    setExplainError(null);
+    try {
+      const response = await fetch("/api/ai/explain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bedCode: bed.code,
+          departmentName: bed.departmentName,
+          recommendation: {
+            bedId: recommendation.bedId,
+            patientId: recommendation.patientId,
+            score: recommendation.score,
+            confidence: recommendation.confidence,
+            warnings: recommendation.warnings,
+            factors: recommendation.factors.map((f) => ({
+              label: f.label,
+              kind: f.kind,
+              status: f.status,
+              points: f.points,
+              maxPoints: f.maxPoints,
+              detail: f.detail,
+            })),
+          },
+          excludedReasons: excludedBeds
+            .slice(0, 6)
+            .flatMap((item) => item.evalResult.reasons)
+            .slice(0, 10),
+          question: question.trim() || undefined,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Could not generate plain-language explanation.");
+      }
+
+      const data = (await response.json()) as {
+        explanation: string;
+        source: "gemini" | "fallback";
+      };
+      setExplanationResult(data);
+    } catch (err) {
+      setExplainError(
+        err instanceof Error ? err.message : "Explanation request failed.",
+      );
+    } finally {
+      setExplaining(false);
+    }
+  }
 
   return (
     <Card>
@@ -83,6 +143,55 @@ export function WhyThisBedPanel({
       </CardHeader>
 
       <CardContent className="flex flex-col gap-5">
+        <section className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface-subtle/60 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="flex-1">
+              <Input
+                label="Optional question about this ranking"
+                placeholder="e.g. Why not an ICU bed?"
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+              />
+            </div>
+            <Button
+              variant="secondary"
+              loading={explaining}
+              loadingLabel="Taking your pulse..."
+              onClick={() => void handleExplain()}
+            >
+              <Sparkles aria-hidden="true" className="h-4 w-4" />
+              <span>Explain in plain language</span>
+            </Button>
+          </div>
+
+          {explainError ? (
+            <p role="alert" className="text-sm font-medium text-critical-ink">
+              {explainError}
+            </p>
+          ) : null}
+
+          {explanationResult ? (
+            <div
+              aria-live="polite"
+              className="flex flex-col gap-2 rounded-xl border border-border-default bg-surface-card p-3.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Badge variant="info">
+                  AI-generated. Verify against the factor table
+                </Badge>
+                <span className="text-xs text-ink-muted">
+                  {explanationResult.source === "gemini"
+                    ? "Gemini summary"
+                    : "Template fallback"}
+                </span>
+              </div>
+              <p className="text-sm leading-relaxed text-ink-primary">
+                {explanationResult.explanation}
+              </p>
+            </div>
+          ) : null}
+        </section>
+
         {recommendation.warnings.length > 0 ? (
           <div className="flex flex-col gap-2 rounded-2xl border border-warning-border bg-warning-bg/60 p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-warning-ink">

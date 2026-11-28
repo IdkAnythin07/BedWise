@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 import {
+  Badge,
   Button,
   Checkbox,
   Dialog,
@@ -19,6 +20,7 @@ import {
   toast,
 } from "@/components/ui";
 import { DEMO_DEPARTMENTS } from "@/data/demo";
+import type { SanitizedParsedNote } from "@/lib/ai/schemas";
 import { dataProvider } from "@/lib/data";
 import type { CareRequirement, IsolationType, Priority } from "@/types";
 
@@ -41,11 +43,71 @@ export function NewAdmissionDialog() {
     "monitor",
   ]);
   const [clinicalSummary, setClinicalSummary] = useState("");
+  const [fictionalNote, setFictionalNote] = useState("");
+  const [parsingNote, setParsingNote] = useState(false);
+  const [parseError, setParseError] = useState<string | undefined>(undefined);
+  const [aiSuggested, setAiSuggested] = useState<SanitizedParsedNote | null>(
+    null,
+  );
+  const [aiVerified, setAiVerified] = useState(false);
   const [errors, setErrors] = useState<{
     patientId?: string;
     clinicalSummary?: string;
+    aiVerified?: string;
   }>({});
   const [submitting, setSubmitting] = useState(false);
+
+  async function handleFillFromNote() {
+    if (fictionalNote.trim().length < 10) {
+      setParseError(
+        "Enter at least 10 characters of a fictional admission note.",
+      );
+      return;
+    }
+
+    setParseError(undefined);
+    setParsingNote(true);
+    try {
+      const response = await fetch("/api/ai/parse-note", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ note: fictionalNote.trim() }),
+      });
+
+      const data = (await response.json()) as {
+        extracted?: SanitizedParsedNote;
+        source?: "gemini" | "unavailable";
+        error?: string;
+      };
+
+      if (!response.ok || !data.extracted) {
+        throw new Error(data.error ?? "Could not extract fields from note.");
+      }
+
+      if (data.source === "unavailable") {
+        setParseError(
+          "AI extraction is disabled (GEMINI_ENABLED=false). Please fill the fields manually.",
+        );
+        return;
+      }
+
+      const ext = data.extracted;
+      if (ext.departmentId) setDepartmentId(ext.departmentId);
+      if (ext.isolation) setIsolation(ext.isolation);
+      if (ext.requiredCare.length > 0) setRequiredCare(ext.requiredCare);
+      if (!clinicalSummary.trim()) {
+        setClinicalSummary(fictionalNote.trim().slice(0, 140));
+      }
+      setAiSuggested(ext);
+      setAiVerified(false);
+    } catch (err) {
+      setParseError(
+        err instanceof Error ? err.message : "Could not parse admission note.",
+      );
+    } finally {
+      setParsingNote(false);
+    }
+  }
 
   function toggleCare(item: CareRequirement, checked: boolean) {
     setRequiredCare((prev) =>
@@ -65,6 +127,10 @@ export function NewAdmissionDialog() {
     if (clinicalSummary.trim().length < 8) {
       nextErrors.clinicalSummary =
         "Add a brief care note (at least 8 characters, no real names).";
+    }
+    if (aiSuggested && !aiVerified) {
+      nextErrors.aiVerified =
+        "Please verify the AI-suggested fields before submitting.";
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -119,6 +185,94 @@ export function NewAdmissionDialog() {
         </DialogHeader>
 
         <form noValidate onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4">
+          <div className="flex flex-col gap-2.5 rounded-2xl border border-border-subtle bg-surface-subtle/60 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label
+                htmlFor="fictional-admission-note"
+                className="text-sm font-semibold text-ink-secondary"
+              >
+                Optional: Fill from fictional admission note
+              </label>
+              <span className="text-xs text-ink-muted">
+                Demo accepts fictional notes only (max 2,000 chars)
+              </span>
+            </div>
+            <textarea
+              id="fictional-admission-note"
+              rows={3}
+              maxLength={2000}
+              placeholder="e.g. Fictional 64yo requiring respiratory care, wall oxygen, and droplet isolation..."
+              value={fictionalNote}
+              onChange={(e) => {
+                setFictionalNote(e.target.value);
+                if (parseError) setParseError(undefined);
+              }}
+              className="w-full rounded-xl border border-border-default bg-surface-card p-3 text-sm text-ink-primary placeholder:text-ink-subtle focus:border-brand-accent"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                loading={parsingNote}
+                loadingLabel="Extracting fields..."
+                onClick={() => void handleFillFromNote()}
+              >
+                <Sparkles aria-hidden="true" className="h-4 w-4" />
+                <span>Fill from note</span>
+              </Button>
+              {aiSuggested ? (
+                <Badge variant="warning">
+                  AI-generated. Verify against the factor table
+                </Badge>
+              ) : null}
+            </div>
+            {parseError ? (
+              <p role="alert" className="text-xs font-medium text-critical-ink">
+                {parseError}
+              </p>
+            ) : null}
+            {aiSuggested ? (
+              <div className="flex flex-col gap-1.5 rounded-xl border border-warning-border bg-warning-bg/50 p-3 text-xs text-ink-primary">
+                <p className="font-semibold text-warning-ink">
+                  AI-suggested, please verify:
+                </p>
+                {aiSuggested.departmentEvidence ? (
+                  <p>
+                    Department ({aiSuggested.departmentId?.toUpperCase()}): &ldquo;
+                    {aiSuggested.departmentEvidence}&rdquo;
+                  </p>
+                ) : null}
+                {aiSuggested.isolationEvidence ? (
+                  <p>
+                    Isolation ({aiSuggested.isolation}): &ldquo;
+                    {aiSuggested.isolationEvidence}&rdquo;
+                  </p>
+                ) : null}
+                {aiSuggested.careEvidence.map((item) => (
+                  <p key={item.care}>
+                    {item.care.replaceAll("_", " ")}: &ldquo;{item.quote}&rdquo;
+                  </p>
+                ))}
+                <Checkbox
+                  label="I have reviewed the AI-suggested fields"
+                  checked={aiVerified}
+                  onChange={(e) => {
+                    setAiVerified(e.target.checked);
+                    if (errors.aiVerified) {
+                      setErrors((prev) => ({ ...prev, aiVerified: undefined }));
+                    }
+                  }}
+                />
+                {errors.aiVerified ? (
+                  <p role="alert" className="font-medium text-critical-ink">
+                    {errors.aiVerified}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
               label="Pseudonymous ID"
