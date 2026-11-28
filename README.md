@@ -14,10 +14,17 @@ AI-assisted hospital bed allocation decision-support prototype.
 
 ## Tech Stack
 
-- **Framework:** Next.js 16 (App Router, TypeScript) + React 19
-- **Styling & UI:** Tailwind CSS v4, Radix UI (`Dialog`, `Tabs`, `Tooltip`), Sonner, Lucide Icons
-- **AI & Validation:** Official Google Gen AI SDK (`@google/genai`, `gemini-2.5-flash`) + Zod
-- **Testing:** Vitest
+| Layer | Technologies |
+| --- | --- |
+| **Framework & Runtime** | Next.js `16.4.6` (App Router, Turbopack, `src/proxy.ts`), React `19.3.0`, TypeScript `^5` (strict mode) |
+| **Styling & Typography** | Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`, `@theme inline`), `next/font/google` (`Figtree`, `JetBrains Mono`), `clsx`, `tailwind-merge` |
+| **Accessible UI & Icons** | Radix UI (`@radix-ui/react-dialog`, `@radix-ui/react-tabs`, `@radix-ui/react-tooltip`), Sonner `^2.0.8`, Lucide React `^1.83.0` |
+| **AI & Schema Validation** | Official Google Gen AI SDK (`@google/genai` `^3.6.1`, `gemini-2.5-flash`), Zod `^4.6.7` |
+| **Auth & Security** | Web Crypto API (`HMAC-SHA256` signed HTTP-only cookies), Next.js Server Actions, `next.config.ts` security & `noindex` headers |
+| **Testing & Quality** | Vitest `^5.1.2`, ESLint `^9` (`eslint-config-next` `16.4.6`), TypeScript `tsc --noEmit` |
+| **Deployment** | Vercel (serverless-compatible client `sessionStorage` demo store + stateless `/api/*` adapters) |
+
+For a deeper architectural breakdown of why each technology was chosen and how it is wired in BedWise, see [TECHNOLOGIES.md](TECHNOLOGIES.md).
 
 ## Setup
 
