@@ -1,8 +1,11 @@
-import { ImageSlot } from "@/components/ui";
+import { ImageSlot, ThemeToggle } from "@/components/ui";
 
 export default function MaintenancePage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col items-center justify-center gap-8 px-6 py-12 text-center">
+      <div className="fixed right-4 top-4 z-50">
+        <ThemeToggle />
+      </div>
       <div className="flex flex-col items-center gap-4">
         <svg
           viewBox="0 0 240 60"

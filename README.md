@@ -11,6 +11,7 @@ AI-assisted hospital bed allocation decision-support prototype.
 - **Patients Queue (`/patients`):** Priority- and wait-ordered queue, URL-synced filters, detail drawer, and a `"New admission request"` form with optional AI note extraction.
 - **Bed Allocation Workflow (`/allocate`):** Step-by-step matching with hard-constraint checks, weighted scoring (`0–100`), `"Why this bed?"` factor breakdown, `NoMatch` handling, safety checklist confirmation, optional 10-second Undo, and optional Gemini plain-language explanations.
 - **Demo Auth & System States:** Signed HTTP-only demo session (`/login`), maintenance mode (`/maintenance`), custom `404` / `error` / `loading` states, and a dev-only `/styleguide`.
+- **Theming ("Midnight Orchid" Dark Default + Light Mode):** Powered by `next-themes` (`defaultTheme="dark"`, `enableSystem={false}`) and CSS custom properties in `src/app/globals.css`. Components use semantic tokens only (`--surface-*`, `--ink-*`, `--border-*`, `--status-*`) verified for WCAG AA contrast.
 
 ## Tech Stack
 

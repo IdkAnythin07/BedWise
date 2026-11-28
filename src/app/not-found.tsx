@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { ImageSlot } from "@/components/ui";
+import { ImageSlot, ThemeToggle } from "@/components/ui";
 
 export default function NotFoundPage() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-2xl flex-col items-center justify-center gap-8 px-6 py-12 text-center">
+      <div className="fixed right-4 top-4 z-50">
+        <ThemeToggle />
+      </div>
       <div className="flex flex-col items-center gap-4">
         <svg
           viewBox="0 0 280 48"
@@ -19,7 +22,7 @@ export default function NotFoundPage() {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <circle cx="272" cy="28" r="4" fill="#433878" />
+          <circle cx="272" cy="28" r="4" fill="currentColor" className="text-ink-secondary" />
         </svg>
 
         <p className="tabular-data text-sm font-semibold uppercase tracking-widest text-ink-muted">

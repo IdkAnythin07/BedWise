@@ -35,7 +35,7 @@ export function ImageSlot({
     >
       <div
         className={cn(
-          "relative flex w-full items-center justify-center bg-gradient-to-br from-brand-tint/70 via-surface-subtle to-brand-highlight/30",
+          "relative flex w-full items-center justify-center bg-surface-raised",
           aspectClassName,
         )}
       >
@@ -45,7 +45,7 @@ export function ImageSlot({
             src={src}
             alt={alt}
             onError={() => setHasError(true)}
-            className="h-full w-full object-cover"
+            className="bedwise-photo h-full w-full object-cover"
           />
         ) : (
           <div
@@ -66,7 +66,7 @@ export function ImageSlot({
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-              <circle cx="130" cy="32" r="4" fill="#433878" />
+              <circle cx="130" cy="32" r="4" fill="currentColor" className="text-ink-secondary" />
             </svg>
             <p className="max-w-xs text-sm font-medium text-ink-secondary">
               {alt}

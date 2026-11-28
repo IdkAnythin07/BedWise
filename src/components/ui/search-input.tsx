@@ -57,7 +57,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
             value={value}
             placeholder={placeholder}
             className={cn(
-              "min-h-11 w-full rounded-xl border border-border-default bg-surface-card pl-10 pr-11 py-2 text-base text-ink-primary placeholder:text-ink-subtle",
+              "min-h-11 w-full rounded-xl border border-border-default bg-surface-input pl-10 pr-11 py-2 text-base text-ink-primary placeholder:text-ink-subtle",
               "hover:border-border-strong focus:border-brand-accent",
               "disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-65",
               motionClasses.interactive,

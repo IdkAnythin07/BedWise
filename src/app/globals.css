@@ -1,30 +1,19 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /*
  * BedWise Design Tokens
  * ---------------------------------------------------------------------------
- * Palette is anchored to #433878 (primary/text), #7E60BF (accent),
- * #E4B1F0 (soft highlight), and #FFE1FF (page tint), with neutrals tinted
- * toward #433878 and calm semantic status tokens.
- *
- * WCAG AA Contrast Notes (4.5:1 normal text, 3:1 large text & UI graphics):
- * - #433878 on #FFFFFF (~10.0:1): PASSES AAA for all text sizes.
- * - #433878 on #FCF9FE (~9.6:1):  PASSES AAA for all text sizes.
- * - #433878 on #FFE1FF (~7.9:1):  PASSES AAA for all text sizes.
- * - #433878 on #E4B1F0 (~5.2:1):  PASSES AA for normal text.
- * - #2B2352 on #FFFFFF (~13.6:1): PASSES AAA for primary body ink.
- * - #5F5489 on #FFFFFF (~6.7:1):  PASSES AA for secondary/muted body text.
- * - #7E60BF on #FFFFFF (~4.7:1):  Borderline for small text; use for fills,
- *   icons, borders, focus rings, and large text (18px+ / 14px+ bold).
- * - #7E60BF on #FFE1FF (~3.7:1):  FAILS AA for normal text — NEVER use #7E60BF
- *   as body text on #FFE1FF or #E4B1F0; use #433878 or #2B2352 instead.
- * - #FFFFFF on #433878 (~10.0:1): PASSES AAA for primary button/badge labels.
- * - #FFFFFF on #7E60BF (~4.7:1):  PASSES AA for large/bold UI labels; prefer
- *   #433878 for primary filled actions where maximum legibility is needed.
+ * Light theme: anchored to #433878 (primary/text), #7E60BF (accent),
+ * #E4B1F0 (soft highlight), and #FFE1FF (page tint).
+ * Dark theme ("Midnight Orchid", default): deep plum surfaces (#150F26,
+ * #1E1535, #281D45, #100B1D) with #FFE1FF / #F1DDF7 inks and #E4B1F0 actions.
  */
 
 :root {
-  /* Brand */
+  color-scheme: light;
+
+  /* Brand & Actions */
   --brand-primary: #433878;
   --brand-primary-hover: #362c63;
   --brand-accent: #7e60bf;
@@ -32,9 +21,17 @@
   --brand-highlight: #e4b1f0;
   --brand-tint: #ffe1ff;
 
+  --action-secondary-bg: #ffe1ff;
+  --action-secondary-ink: #433878;
+  --action-secondary-hover: #f3c8fb;
+  --ink-link: #433878;
+
   /* Neutral surfaces (tinted toward #433878) */
   --surface-canvas: #fcf9fe;
   --surface-card: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f6f0fa;
+  --surface-input: #ffffff;
   --surface-subtle: #f6f0fa;
   --surface-muted: #efe6f7;
   --surface-overlay: rgba(43, 35, 82, 0.36);
@@ -48,11 +45,14 @@
 
   /* Neutral borders (tinted toward #433878) */
   --border-subtle: #e7ddf2;
-  --border-default: #d2c3e3;
-  --border-strong: #9f8cc0;
+  --border-default: #8c74c9;
+  --border-strong: #6c4ead;
 
   /* Focus ring */
   --focus-ring: #7e60bf;
+
+  /* Image brightness */
+  --image-brightness: 1;
 
   /* Status tokens: each includes bg, border, ink (WCAG AA on bg), and icon */
   --status-available-bg: #ecfdf5;
@@ -68,7 +68,7 @@
   --status-cleaning-bg: #fffbeb;
   --status-cleaning-border: #fde68a;
   --status-cleaning-ink: #92400e;
-  --status-cleaning-icon: #d97706;
+  --status-cleaning-icon: #b45309;
 
   --status-reserved-bg: #f5ecff;
   --status-reserved-border: #d8b4fe;
@@ -78,7 +78,7 @@
   --status-warning-bg: #fff7ed;
   --status-warning-border: #fed7aa;
   --status-warning-ink: #9a3412;
-  --status-warning-icon: #ea580c;
+  --status-warning-icon: #c2410c;
 
   --status-critical-bg: #fef2f2;
   --status-critical-border: #fecaca;
@@ -104,22 +104,123 @@
     0 4px 12px -2px rgba(67, 56, 120, 0.08);
 }
 
+.dark {
+  color-scheme: dark;
+
+  /* Brand & Actions (Midnight Orchid) */
+  --brand-primary: #e4b1f0;
+  --brand-primary-hover: #f0c8f8;
+  --brand-accent: #9d7fe0;
+  --brand-accent-hover: #b298ec;
+  --brand-highlight: #e4b1f0;
+  --brand-tint: #281d45;
+
+  --action-secondary-bg: #7e60bf;
+  --action-secondary-ink: #ffffff;
+  --action-secondary-hover: #8c74c9;
+  --ink-link: #e4b1f0;
+
+  /* Surfaces */
+  --surface-canvas: #150f26;
+  --surface-card: #1e1535;
+  --surface-raised: #281d45;
+  --surface-sunken: #100b1d;
+  --surface-input: #100b1d;
+  --surface-subtle: #100b1d;
+  --surface-muted: #281d45;
+  --surface-overlay: rgba(10, 5, 25, 0.72);
+
+  /* Inks */
+  --ink-primary: #ffe1ff;
+  --ink-secondary: #f1ddf7;
+  --ink-muted: #bba6da;
+  --ink-subtle: #bba6da;
+  --ink-on-primary: #24163f;
+
+  /* Borders */
+  --border-subtle: #3b2e63;
+  --border-default: #8c74c9;
+  --border-strong: #a993df;
+
+  /* Focus ring */
+  --focus-ring: #ffe1ff;
+
+  /* Image brightness */
+  --image-brightness: 0.9;
+
+  /* Status tokens (opaque tinted fills, >= 4.5:1 text, >= 3:1 icon) */
+  --status-available-bg: #123029;
+  --status-available-border: #215447;
+  --status-available-ink: #86e5c6;
+  --status-available-icon: #86e5c6;
+
+  --status-occupied-bg: #2f2358;
+  --status-occupied-border: #4b3985;
+  --status-occupied-ink: #cfb8ff;
+  --status-occupied-icon: #cfb8ff;
+
+  --status-cleaning-bg: #11303f;
+  --status-cleaning-border: #1e4f66;
+  --status-cleaning-ink: #8fd3f4;
+  --status-cleaning-icon: #8fd3f4;
+
+  --status-reserved-bg: #11303f;
+  --status-reserved-border: #1e4f66;
+  --status-reserved-ink: #8fd3f4;
+  --status-reserved-icon: #8fd3f4;
+
+  --status-warning-bg: #3a2d10;
+  --status-warning-border: #664f1c;
+  --status-warning-ink: #f5c65a;
+  --status-warning-icon: #f5c65a;
+
+  --status-critical-bg: #45181f;
+  --status-critical-border: #732a35;
+  --status-critical-ink: #ff8a80;
+  --status-critical-icon: #ff8a80;
+
+  --status-success-bg: #123029;
+  --status-success-border: #215447;
+  --status-success-ink: #86e5c6;
+  --status-success-icon: #86e5c6;
+
+  --status-info-bg: #11303f;
+  --status-info-border: #1e4f66;
+  --status-info-ink: #8fd3f4;
+  --status-info-icon: #8fd3f4;
+
+  /* Plum-tinted shadows (never grey) */
+  --shadow-soft: 0 2px 10px -2px rgba(10, 5, 25, 0.5),
+    0 1px 3px 0 rgba(10, 5, 25, 0.35);
+  --shadow-card: 0 8px 24px -6px rgba(10, 5, 25, 0.55),
+    0 2px 6px -1px rgba(10, 5, 25, 0.35);
+  --shadow-elevated: 0 16px 40px -10px rgba(10, 5, 25, 0.68),
+    0 4px 12px -2px rgba(10, 5, 25, 0.45);
+}
+
 @theme inline {
   /* Fonts */
   --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 
-  /* Brand */
+  /* Brand & Actions */
   --color-brand-primary: var(--brand-primary);
   --color-brand-primary-hover: var(--brand-primary-hover);
   --color-brand-accent: var(--brand-accent);
   --color-brand-accent-hover: var(--brand-accent-hover);
   --color-brand-highlight: var(--brand-highlight);
   --color-brand-tint: var(--brand-tint);
+  --color-action-secondary-bg: var(--action-secondary-bg);
+  --color-action-secondary-ink: var(--action-secondary-ink);
+  --color-action-secondary-hover: var(--action-secondary-hover);
+  --color-ink-link: var(--ink-link);
 
   /* Surfaces */
   --color-surface-canvas: var(--surface-canvas);
   --color-surface-card: var(--surface-card);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-input: var(--surface-input);
   --color-surface-subtle: var(--surface-subtle);
   --color-surface-muted: var(--surface-muted);
   --color-surface-overlay: var(--surface-overlay);
@@ -203,6 +304,23 @@ body {
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--brand-highlight);
+  color: var(--ink-on-primary);
+}
+
+:root {
+  scrollbar-color: var(--border-default) var(--surface-canvas);
+}
+
+.dark {
+  scrollbar-color: var(--border-subtle) var(--surface-canvas);
+}
+
+.bedwise-photo {
+  filter: brightness(var(--image-brightness));
 }
 
 /* Tabular numbers utility for counts, metrics, and pseudonymous IDs */

@@ -164,7 +164,7 @@ export function TopbarSearch({ instanceId }: { instanceId: string }) {
           id={listboxId}
           role="listbox"
           aria-label="Search results"
-          className="absolute left-0 right-0 z-50 mt-2 max-h-96 overflow-y-auto rounded-2xl border border-border-subtle bg-surface-card p-2 shadow-elevated animate-bedwise-menu-enter motion-reduce:animate-none"
+          className="absolute left-0 right-0 z-50 mt-2 max-h-96 overflow-y-auto rounded-2xl border border-border-subtle bg-surface-raised p-2 shadow-elevated animate-bedwise-menu-enter motion-reduce:animate-none"
         >
           {allOptions.length === 0 ? (
             <p className="px-3 py-4 text-center text-sm text-ink-muted">

@@ -44,6 +44,7 @@ export { Skeleton } from "./skeleton";
 export { Spinner, type SpinnerProps } from "./spinner";
 export { SubmitButton, type SubmitButtonProps } from "./submit-button";
 export { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
+export { ThemeToggle, type ThemeToggleProps } from "./theme-toggle";
 export { Toaster, toast } from "./toaster";
 export {
   Tooltip,

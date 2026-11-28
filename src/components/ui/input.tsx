@@ -38,7 +38,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          "min-h-11 w-full rounded-xl border bg-surface-card px-3.5 py-2 text-base text-ink-primary placeholder:text-ink-subtle",
+          "min-h-11 w-full rounded-xl border bg-surface-input px-3.5 py-2 text-base text-ink-primary placeholder:text-ink-subtle",
           "disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-65",
           motionClasses.interactive,
           error

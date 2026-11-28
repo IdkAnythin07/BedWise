@@ -60,7 +60,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
             className={cn(
-              "min-h-11 w-full appearance-none rounded-xl border bg-surface-card pl-3.5 pr-10 py-2 text-base text-ink-primary",
+              "min-h-11 w-full appearance-none rounded-xl border bg-surface-input pl-3.5 pr-10 py-2 text-base text-ink-primary",
               "disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:opacity-65",
               motionClasses.interactive,
               error

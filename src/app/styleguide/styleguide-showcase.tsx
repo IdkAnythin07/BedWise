@@ -41,6 +41,7 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
+  ThemeToggle,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -48,30 +49,147 @@ import {
 } from "@/components/ui";
 import { usePrefersReducedMotion } from "@/lib/motion";
 
-const brandSwatches = [
+interface TokenSwatch {
+  name: string;
+  token: string;
+  lightHex: string;
+  darkHex: string;
+  pairLabel: string;
+  lightRatio: string;
+  darkRatio: string;
+  previewClass: string;
+}
+
+const tokenSwatches: TokenSwatch[] = [
   {
-    name: "Primary / Text",
-    hex: "#433878",
-    bgClass: "bg-brand-primary text-ink-on-primary",
-    note: "WCAG AAA on #FFFFFF & #FFE1FF",
+    name: "Page Canvas",
+    token: "--surface-canvas",
+    lightHex: "#FCF9FE",
+    darkHex: "#150F26",
+    pairLabel: "vs --ink-primary",
+    lightRatio: "13.1:1",
+    darkRatio: "14.3:1",
+    previewClass: "bg-surface-canvas text-ink-primary border border-border-subtle",
   },
   {
-    name: "Accent",
-    hex: "#7E60BF",
-    bgClass: "bg-brand-accent text-ink-on-primary",
-    note: "Fills, icons & large text only",
+    name: "Card Surface",
+    token: "--surface-card",
+    lightHex: "#FFFFFF",
+    darkHex: "#1E1535",
+    pairLabel: "vs --ink-primary",
+    lightRatio: "13.7:1",
+    darkRatio: "13.4:1",
+    previewClass: "bg-surface-card text-ink-primary border border-border-subtle",
   },
   {
-    name: "Soft Highlight",
-    hex: "#E4B1F0",
-    bgClass: "bg-brand-highlight text-brand-primary",
-    note: "Pair with #433878 text (AA)",
+    name: "Raised Surface",
+    token: "--surface-raised",
+    lightHex: "#FFFFFF",
+    darkHex: "#281D45",
+    pairLabel: "vs --ink-primary",
+    lightRatio: "13.7:1",
+    darkRatio: "12.0:1",
+    previewClass: "bg-surface-raised text-ink-primary border border-border-default",
   },
   {
-    name: "Page Tint",
-    hex: "#FFE1FF",
-    bgClass: "bg-brand-tint text-brand-primary border border-border-default",
-    note: "Pair with #433878 text (AAA)",
+    name: "Sunken / Input",
+    token: "--surface-sunken",
+    lightHex: "#F6F0FA",
+    darkHex: "#100B1D",
+    pairLabel: "vs --ink-primary",
+    lightRatio: "12.2:1",
+    darkRatio: "15.1:1",
+    previewClass: "bg-surface-sunken text-ink-primary border border-border-default",
+  },
+  {
+    name: "Primary Action",
+    token: "--brand-primary",
+    lightHex: "#433878",
+    darkHex: "#E4B1F0",
+    pairLabel: "vs --ink-on-primary",
+    lightRatio: "10.0:1",
+    darkRatio: "9.4:1",
+    previewClass: "bg-brand-primary text-ink-on-primary",
+  },
+  {
+    name: "Secondary Action",
+    token: "--action-secondary-bg",
+    lightHex: "#FFE1FF",
+    darkHex: "#7E60BF",
+    pairLabel: "vs --action-secondary-ink",
+    lightRatio: "7.9:1",
+    darkRatio: "5.0:1",
+    previewClass: "bg-action-secondary-bg text-action-secondary-ink border border-border-default",
+  },
+  {
+    name: "Muted Body Ink",
+    token: "--ink-muted",
+    lightHex: "#5F5489",
+    darkHex: "#BBA6DA",
+    pairLabel: "on --surface-card",
+    lightRatio: "6.7:1",
+    darkRatio: "7.7:1",
+    previewClass: "bg-surface-card text-ink-muted border border-border-subtle",
+  },
+  {
+    name: "Control Border",
+    token: "--border-default",
+    lightHex: "#8C74C9",
+    darkHex: "#8C74C9",
+    pairLabel: "on --surface-card",
+    lightRatio: "3.9:1",
+    darkRatio: "4.4:1",
+    previewClass: "bg-surface-card text-ink-primary border-2 border-border-default",
+  },
+  {
+    name: "Available / Success",
+    token: "--status-available-bg",
+    lightHex: "#ECFDF5",
+    darkHex: "#123029",
+    pairLabel: "vs --status-available-ink",
+    lightRatio: "7.6:1",
+    darkRatio: "9.6:1",
+    previewClass: "bg-available-bg text-available-ink border border-available-border",
+  },
+  {
+    name: "Occupied",
+    token: "--status-occupied-bg",
+    lightHex: "#F1EFF8",
+    darkHex: "#2F2358",
+    pairLabel: "vs --status-occupied-ink",
+    lightRatio: "8.8:1",
+    darkRatio: "7.5:1",
+    previewClass: "bg-occupied-bg text-occupied-ink border border-occupied-border",
+  },
+  {
+    name: "Cleaning / Reserved / Info",
+    token: "--status-reserved-bg",
+    lightHex: "#F5ECFF",
+    darkHex: "#11303F",
+    pairLabel: "vs --status-reserved-ink",
+    lightRatio: "7.4:1",
+    darkRatio: "9.1:1",
+    previewClass: "bg-reserved-bg text-reserved-ink border border-reserved-border",
+  },
+  {
+    name: "Warning",
+    token: "--status-warning-bg",
+    lightHex: "#FFF7ED",
+    darkHex: "#3A2D10",
+    pairLabel: "vs --status-warning-ink",
+    lightRatio: "6.8:1",
+    darkRatio: "8.3:1",
+    previewClass: "bg-warning-bg text-warning-ink border border-warning-border",
+  },
+  {
+    name: "Critical",
+    token: "--status-critical-bg",
+    lightHex: "#FEF2F2",
+    darkHex: "#45181F",
+    pairLabel: "vs --status-critical-ink",
+    lightRatio: "7.1:1",
+    darkRatio: "6.2:1",
+    previewClass: "bg-critical-bg text-critical-ink border border-critical-border",
   },
 ];
 
@@ -113,7 +231,10 @@ export function StyleguideShowcase() {
               .
             </p>
           </div>
-          <Badge variant="info">Sample data · Not for clinical use</Badge>
+          <div className="flex items-center gap-3">
+            <Badge variant="info">Sample data · Not for clinical use</Badge>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -124,19 +245,24 @@ export function StyleguideShowcase() {
             1. Colour Tokens &amp; Typography
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {brandSwatches.map((swatch) => (
+            {tokenSwatches.map((swatch) => (
               <div
-                key={swatch.hex}
+                key={swatch.token}
                 className="overflow-hidden rounded-2xl border border-border-subtle bg-surface-card shadow-soft"
               >
-                <div className={`flex h-24 items-end p-4 ${swatch.bgClass}`}>
-                  <span className="tabular-data font-mono text-sm font-semibold">
-                    {swatch.hex}
+                <div className={`flex h-24 flex-col justify-between p-4 ${swatch.previewClass}`}>
+                  <span className="tabular-data font-mono text-xs font-semibold">
+                    {swatch.token}
+                  </span>
+                  <span className="tabular-data font-mono text-xs">
+                    Dark {swatch.darkHex} ({swatch.darkRatio})
                   </span>
                 </div>
                 <div className="p-4">
                   <p className="font-semibold text-ink-primary">{swatch.name}</p>
-                  <p className="mt-0.5 text-sm text-ink-muted">{swatch.note}</p>
+                  <p className="mt-0.5 text-xs text-ink-muted">
+                    {swatch.pairLabel} · Light {swatch.lightHex} ({swatch.lightRatio})
+                  </p>
                 </div>
               </div>
             ))}

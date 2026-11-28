@@ -46,7 +46,7 @@ export const SheetContent = forwardRef<
       <DialogPrimitive.Content
         ref={ref}
         className={cn(
-          "fixed z-50 flex flex-col border-border-subtle bg-surface-card p-6 text-ink-primary shadow-elevated overflow-y-auto",
+          "fixed z-50 flex flex-col border-border-subtle bg-surface-raised p-6 text-ink-primary shadow-elevated overflow-y-auto",
           "animate-bedwise-sheet-enter motion-reduce:animate-none",
           sideClasses[side],
           className,

@@ -207,7 +207,7 @@ export function NewAdmissionDialog() {
                 setFictionalNote(e.target.value);
                 if (parseError) setParseError(undefined);
               }}
-              className="w-full rounded-xl border border-border-default bg-surface-card p-3 text-sm text-ink-primary placeholder:text-ink-subtle focus:border-brand-accent"
+              className="w-full rounded-xl border border-border-default bg-surface-input p-3 text-sm text-ink-primary placeholder:text-ink-subtle focus:border-brand-accent"
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Button

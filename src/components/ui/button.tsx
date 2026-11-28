@@ -23,7 +23,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary:
     "bg-brand-primary text-ink-on-primary shadow-soft hover:bg-brand-primary-hover active:translate-y-px",
   secondary:
-    "bg-brand-tint text-brand-primary border border-border-default hover:bg-brand-highlight/45 active:translate-y-px",
+    "bg-action-secondary-bg text-action-secondary-ink border border-border-default hover:bg-action-secondary-hover active:translate-y-px",
   outline:
     "bg-surface-card text-ink-secondary border border-border-default hover:bg-surface-subtle hover:border-border-strong",
   ghost:

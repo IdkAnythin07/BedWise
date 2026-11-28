@@ -60,3 +60,8 @@ src/
     └── demo/                # Fictional sample dataset
 docs/                        # Project documentation
 ```
+
+## Theming
+- **Dark theme ("Midnight Orchid") is the default**; light theme is available via the `ThemeToggle` button in the top bar (and corner of standalone pages).
+- **Style with semantic tokens only** (`bg-surface-*`, `text-ink-*`, `border-border-*`, `bg-brand-*`, and status tokens in `src/app/globals.css`). Never use hard-coded hex/rgb colours or `dark:` utility classes in components.
+- All colour tokens are verified for WCAG AA contrast (`>= 4.5:1` text, `>= 3.0:1` UI/icons) in `src/lib/theme/contrast.test.ts`.
