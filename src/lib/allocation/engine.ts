@@ -50,7 +50,6 @@ export function evaluateHardConstraints(
     status: isOperational ? "met" : "unmet",
     points: 0,
     maxPoints: 0,
-    met: isOperational,
     detail: isOperational
       ? `Status: ${bed.status} ✓`
       : `Status: ${bed.status} (unavailable)`,
@@ -79,7 +78,6 @@ export function evaluateHardConstraints(
     status: isolationMet ? "met" : "unmet",
     points: 0,
     maxPoints: 0,
-    met: isolationMet,
     detail: isolationDetail,
   });
 
@@ -101,7 +99,6 @@ export function evaluateHardConstraints(
     status: equipmentMet ? "met" : "unmet",
     points: 0,
     maxPoints: 0,
-    met: equipmentMet,
     detail: equipmentMet
       ? patient.requiredCare.length === 0
         ? "No special equipment required ✓"
@@ -122,16 +119,22 @@ function getConfidenceLabel(score: number): RecommendationConfidence {
   return "Needs review";
 }
 
-function getDepartmentOccupancyRatio(
-  departmentId: string,
-  allBeds: Bed[],
-): number {
-  const deptBeds = allBeds.filter(
-    (b) => b.departmentId === departmentId && b.status !== "out_of_service",
-  );
-  if (deptBeds.length === 0) return 1;
-  const occupiedCount = deptBeds.filter((b) => b.status === "occupied").length;
-  return occupiedCount / deptBeds.length;
+/** Build a per-department occupancy ratio map once per recommendBeds call. */
+function buildOccupancyMap(allBeds: Bed[]): Map<string, number> {
+  const totals = new Map<string, number>();
+  const occupied = new Map<string, number>();
+  for (const b of allBeds) {
+    if (b.status === "out_of_service") continue;
+    totals.set(b.departmentId, (totals.get(b.departmentId) ?? 0) + 1);
+    if (b.status === "occupied") {
+      occupied.set(b.departmentId, (occupied.get(b.departmentId) ?? 0) + 1);
+    }
+  }
+  const ratios = new Map<string, number>();
+  for (const [deptId, total] of totals) {
+    ratios.set(deptId, (occupied.get(deptId) ?? 0) / total);
+  }
+  return ratios;
 }
 
 /**
@@ -143,6 +146,7 @@ export function scoreBed(
   bed: Bed,
   allBeds: Bed[],
   constraintChecks?: ScoreFactor[],
+  occupancyMap?: Map<string, number>,
 ): Recommendation {
   const checks =
     constraintChecks ?? evaluateHardConstraints(patient, bed).checks;
@@ -164,7 +168,6 @@ export function scoreBed(
     status: isPreferredDept ? "met" : "unmet",
     points: deptPoints,
     maxPoints: ALLOCATION_WEIGHTS.departmentMatch,
-    met: isPreferredDept,
     detail: isPreferredDept
       ? `Matches preferred department (${bed.departmentName}).`
       : `Located in ${bed.departmentName} (preferred: ${patient.preferredDepartmentId.toUpperCase()}).`,
@@ -179,7 +182,6 @@ export function scoreBed(
     status: "met",
     points: carePoints,
     maxPoints: ALLOCATION_WEIGHTS.careRequirementFit,
-    met: true,
     detail:
       patient.requiredCare.length > 0
         ? `Supports all ${patient.requiredCare.length} required care capabilities.`
@@ -212,7 +214,6 @@ export function scoreBed(
     status: readyStatus === "available" ? "met" : "partial",
     points: availabilityPoints,
     maxPoints: ALLOCATION_WEIGHTS.availabilityByUrgency,
-    met: readyStatus === "available",
     detail:
       readyStatus === "available"
         ? `Ready immediately for ${patient.priority} priority.`
@@ -259,15 +260,15 @@ export function scoreBed(
           : "unmet",
     points: conservationPoints,
     maxPoints: ALLOCATION_WEIGHTS.resourceConservation,
-    met: conservationPoints === ALLOCATION_WEIGHTS.resourceConservation,
     detail:
       overProvisioned.length === 0
         ? "Right-sized equipment without tying up scarce isolation/ICU assets."
         : `Reserves scarce ${overProvisioned.join(", ")} not needed by this patient.`,
   };
 
-  // 5. Ward load balance (10)
-  const occupancyRatio = getDepartmentOccupancyRatio(bed.departmentId, allBeds);
+  // 5. Ward load balance (10) — use pre-built occupancy map when available
+  const occupancyRatio =
+    (occupancyMap ?? buildOccupancyMap(allBeds)).get(bed.departmentId) ?? 0;
   const loadPoints = Math.max(
     0,
     Math.min(
@@ -283,7 +284,6 @@ export function scoreBed(
     status: loadPoints >= 7 ? "met" : loadPoints >= 3 ? "partial" : "unmet",
     points: loadPoints,
     maxPoints: ALLOCATION_WEIGHTS.wardLoadBalance,
-    met: loadPoints >= 7,
     detail: `${bed.departmentName} is currently at ${occupancyPct}% occupancy.`,
   };
 
@@ -392,6 +392,8 @@ export function recommendBeds(
   let excludedCount = 0;
 
   const bedById = new Map(beds.map((b) => [b.id, b]));
+  // Build occupancy map once — avoids O(N×D) repeated .filter calls in scoreBed
+  const occupancyMap = buildOccupancyMap(beds);
 
   for (const bed of beds) {
     const constraint = evaluateHardConstraints(patient, bed);
@@ -401,7 +403,7 @@ export function recommendBeds(
       continue;
     }
 
-    eligible.push(scoreBed(patient, bed, beds, constraint.checks));
+    eligible.push(scoreBed(patient, bed, beds, constraint.checks, occupancyMap));
   }
 
   if (eligible.length === 0) {

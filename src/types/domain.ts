@@ -62,7 +62,6 @@ export interface ScoreFactor {
   status: ScoreFactorStatus;
   points: number;
   maxPoints: number;
-  met: boolean;
   detail: string;
 }
 

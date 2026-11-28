@@ -26,16 +26,28 @@ export function useFilters<T extends Record<string, string>>({
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  // Value-stabilize defaults & labels so inline object literals don't churn callbacks
+  const defaultsKey = JSON.stringify(defaults);
+  const stableDefaults = useMemo(
+    () => JSON.parse(defaultsKey) as T,
+    [defaultsKey],
+  );
+  const labelsKey = JSON.stringify(labels ?? {});
+  const stableLabels = useMemo(
+    () => JSON.parse(labelsKey) as Partial<Record<keyof T, string>>,
+    [labelsKey],
+  );
+
   const filters = useMemo(() => {
-    const result = { ...defaults };
-    for (const key of Object.keys(defaults) as Array<keyof T>) {
+    const result = { ...stableDefaults };
+    for (const key of Object.keys(stableDefaults) as Array<keyof T>) {
       const param = searchParams.get(String(key));
       if (param !== null) {
         result[key] = param as T[keyof T];
       }
     }
     return result;
-  }, [defaults, searchParams]);
+  }, [stableDefaults, searchParams]);
 
   const updateParams = useCallback(
     (mutator: (params: URLSearchParams) => void) => {
@@ -52,14 +64,14 @@ export function useFilters<T extends Record<string, string>>({
   const setFilter = useCallback(
     <K extends keyof T>(key: K, value: T[K]) => {
       updateParams((params) => {
-        if (!value || value === defaults[key]) {
+        if (!value || value === stableDefaults[key]) {
           params.delete(String(key));
         } else {
           params.set(String(key), value);
         }
       });
     },
-    [defaults, updateParams],
+    [stableDefaults, updateParams],
   );
 
   const clearFilter = useCallback(
@@ -73,26 +85,26 @@ export function useFilters<T extends Record<string, string>>({
 
   const resetFilters = useCallback(() => {
     updateParams((params) => {
-      for (const key of Object.keys(defaults)) {
+      for (const key of Object.keys(stableDefaults)) {
         params.delete(key);
       }
     });
-  }, [defaults, updateParams]);
+  }, [stableDefaults, updateParams]);
 
   const activeChips = useMemo<FilterChip[]>(() => {
     const chips: FilterChip[] = [];
-    for (const key of Object.keys(defaults) as Array<keyof T>) {
+    for (const key of Object.keys(stableDefaults) as Array<keyof T>) {
       const val = filters[key];
-      if (val && val !== defaults[key]) {
+      if (val && val !== stableDefaults[key]) {
         chips.push({
           key: String(key),
-          label: labels?.[key] ?? String(key),
+          label: stableLabels[key] ?? String(key),
           value: val,
         });
       }
     }
     return chips;
-  }, [defaults, filters, labels]);
+  }, [stableDefaults, filters, stableLabels]);
 
   return {
     filters,

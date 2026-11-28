@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -70,13 +70,17 @@ export function WhyThisBedPanel({
     source: "gemini" | "fallback";
   } | null>(null);
 
-  const excludedBeds = allBeds
-    .filter((b) => b.status !== "occupied")
-    .map((b) => ({
-      bed: b,
-      evalResult: evaluateHardConstraints(patient, b),
-    }))
-    .filter((item) => !item.evalResult.passed);
+  const excludedBeds = useMemo(
+    () =>
+      allBeds
+        .filter((b) => b.status !== "occupied")
+        .map((b) => ({
+          bed: b,
+          evalResult: evaluateHardConstraints(patient, b),
+        }))
+        .filter((item) => !item.evalResult.passed),
+    [allBeds, patient],
+  );
 
   async function handleExplain() {
     setExplaining(true);
