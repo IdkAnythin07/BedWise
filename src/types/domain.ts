@@ -53,24 +53,62 @@ export interface Patient {
   clinicalSummary: string;
 }
 
+export type ScoreFactorStatus = "met" | "partial" | "unmet";
+
 export interface ScoreFactor {
   key: string;
   label: string;
+  kind: "constraint" | "score";
+  status: ScoreFactorStatus;
   points: number;
   maxPoints: number;
   met: boolean;
   detail: string;
 }
 
+export type RecommendationConfidence =
+  | "Strong match"
+  | "Good match"
+  | "Needs review";
+
 export interface Recommendation {
   bedId: string;
   patientId: string;
   score: number;
+  confidence: RecommendationConfidence;
   suitable: boolean;
+  etaMinutes?: number;
   reasons: string[];
   warnings: string[];
   factors: ScoreFactor[];
 }
+
+export interface AlternativeBedHint {
+  bedId: string;
+  bedCode: string;
+  departmentName: string;
+  status: BedStatus;
+  etaMinutes?: number;
+  missingRequirements: string[];
+}
+
+export interface NoMatchResult {
+  matched: false;
+  patientId: string;
+  excludedCount: number;
+  blockingReasons: string[];
+  nearestAlternatives: AlternativeBedHint[];
+  soonestEtaMinutes?: number;
+}
+
+export interface MatchResult {
+  matched: true;
+  patientId: string;
+  excludedCount: number;
+  recommendations: Recommendation[];
+}
+
+export type AllocationQueryResult = MatchResult | NoMatchResult;
 
 export interface Allocation {
   id: string;
