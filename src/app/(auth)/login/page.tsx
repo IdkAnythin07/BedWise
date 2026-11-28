@@ -1,8 +1,11 @@
+import { Suspense } from "react";
+import { LoginForm } from "@/components/auth/login-form";
+import { PulseLoading } from "@/components/layout";
+
 export default function LoginPage() {
   return (
-    <main className="p-8">
-      <h1 className="text-2xl font-semibold">Login</h1>
-      <p className="mt-2 text-base">Placeholder route for /login.</p>
-    </main>
+    <Suspense fallback={<PulseLoading />}>
+      <LoginForm />
+    </Suspense>
   );
 }

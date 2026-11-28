@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { ChevronDown, LogOut, Menu, RotateCcw, User } from "lucide-react";
+import { logoutAction } from "@/lib/auth/actions";
 import {
   Badge,
   Button,
@@ -161,18 +161,20 @@ export function AppTopbar() {
                   </p>
                 </div>
                 <div className="pt-1.5">
-                  <Link
-                    role="menuitem"
-                    href="/login"
-                    onClick={() => setUserMenuOpen(false)}
-                    className={cn(
-                      "flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary",
-                      motionClasses.interactive,
-                    )}
-                  >
-                    <LogOut aria-hidden="true" className="h-4 w-4 text-brand-accent" />
-                    <span>Time for a little bed rest.</span>
-                  </Link>
+                  <form action={logoutAction}>
+                    <button
+                      role="menuitem"
+                      type="submit"
+                      onClick={() => setUserMenuOpen(false)}
+                      className={cn(
+                        "flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary cursor-pointer",
+                        motionClasses.interactive,
+                      )}
+                    >
+                      <LogOut aria-hidden="true" className="h-4 w-4 text-brand-accent" />
+                      <span>Time for a little bed rest.</span>
+                    </button>
+                  </form>
                 </div>
               </div>
             ) : null}
