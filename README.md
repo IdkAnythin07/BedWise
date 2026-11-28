@@ -1,39 +1,117 @@
 # BedWise
 
-AI-assisted hospital bed allocation decision-support prototype (not for clinical use).
+AI-assisted hospital bed allocation decision-support prototype.
 
-## Prerequisites
+> **Not for clinical use.** BedWise is a decision-support prototype using fictional, pseudonymous sample data (`DP-1001`–`DP-1030`). Every bed recommendation is explained in plain English, staff verify and confirm all assignments, and nothing is ever auto-assigned.
 
-- Node.js 20+ (tested on Node 26)
-- npm 10+
+## Features
+
+- **Capacity Dashboard (`/dashboard`):** Live-updating KPIs, department occupancy (bars + table toggle), priority-ordered pending admissions, derived operational alerts, and recent allocation activity.
+- **Beds Inventory (`/beds`):** Table (cards on mobile) and ward-grouped grid views, URL-synced filters, and a detail drawer for releasing or marking beds available.
+- **Patients Queue (`/patients`):** Priority- and wait-ordered queue, URL-synced filters, detail drawer, and a `"New admission request"` form with optional AI note extraction.
+- **Bed Allocation Workflow (`/allocate`):** Step-by-step matching with hard-constraint checks, weighted scoring (`0–100`), `"Why this bed?"` factor breakdown, `NoMatch` handling, safety checklist confirmation, optional 10-second Undo, and optional Gemini plain-language explanations.
+- **Demo Auth & System States:** Signed HTTP-only demo session (`/login`), maintenance mode (`/maintenance`), custom `404` / `error` / `loading` states, and a dev-only `/styleguide`.
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router, TypeScript) + React 19
+- **Styling & UI:** Tailwind CSS v4, Radix UI (`Dialog`, `Tabs`, `Tooltip`), Sonner, Lucide Icons
+- **AI & Validation:** Official Google Gen AI SDK (`@google/genai`, `gemini-2.5-flash`) + Zod
+- **Testing:** Vitest
 
 ## Setup
 
-1. Install dependencies:
+### 1. Install dependencies
 
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+```
 
-2. Copy the example environment file:
+### 2. Configure environment variables
 
-   ```bash
-   cp .env.example .env.local
-   ```
+```bash
+cp .env.example .env.local
+```
 
-3. Start the development server:
+Variables in `.env.example`:
 
-   ```bash
-   npm run dev
-   ```
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_DATA_SOURCE` | `demo` | `demo` (client `sessionStorage` store) or `live` (`/api/*` endpoints) |
+| `MAINTENANCE_MODE` | `false` | Set `true` to redirect all routes to `/maintenance` |
+| `DEMO_SESSION_SECRET` | `change-me` | Server-only HMAC secret for signing the HTTP-only demo session cookie |
+| `GEMINI_ENABLED` | `false` | Server-only flag to enable Gemini explanations and note parsing |
+| `GEMINI_API_KEY` | `change-me` | Server-only Google AI Studio API key (never exposed to the client) |
 
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+### 3. Run locally
 
-## Scripts
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Sign in on `/login` using the demo credentials shown on the page (`nurse@bedwise.demo` / `bedwise-demo`).
+
+### 4. Scripts
 
 - `npm run dev` — Start the Next.js development server
-- `npm run build` — Build for production
-- `npm run start` — Start the production server
 - `npm run lint` — Run ESLint
-- `npm run typecheck` — Run TypeScript type checking (`tsc --noEmit`)
-- `npm test` — Run unit tests with Vitest
+- `npm run typecheck` — Run TypeScript (`tsc --noEmit`)
+- `npm test` — Run Vitest unit tests
+- `npm run build` — Build the production bundle
+- `npm run start` — Start the production server
+
+## Project Structure
+
+```text
+src/
+├── app/
+│   ├── (auth)/login/         # Staff demo login
+│   ├── (app)/
+│   │   ├── dashboard/        # Capacity overview
+│   │   ├── beds/             # Bed inventory & ward grid
+│   │   ├── patients/         # Pseudonymous patient queue
+│   │   └── allocate/         # Bed matching & confirmation
+│   ├── maintenance/          # Maintenance mode page
+│   ├── styleguide/           # Dev-only design system showcase
+│   └── api/                  # REST & AI endpoints
+├── components/               # UI primitives, layout shell, feature views
+├── lib/
+│   ├── allocation/           # Pure, unit-tested scoring & queue engine
+│   ├── ai/                   # Server-only Gemini client, Zod schemas, fallback
+│   ├── auth/                 # AuthProvider interface & signed demo session
+│   ├── data/                 # DataProvider interface, demo/live adapters, hooks
+│   ├── motion/               # Reduced-motion-aware helpers
+│   └── utils/                # cn() & URL-synced useFilters() hook
+├── types/                    # Shared domain types
+└── data/demo/                # Deterministic fictional seed dataset
+docs/
+├── ALLOCATION.md             # Plain-language allocation rules & weights
+└── INTEGRATION.md            # Live REST / FHIR / SSE integration guide
+```
+
+## How Allocation Works
+
+See [docs/ALLOCATION.md](docs/ALLOCATION.md) for the complete plain-language breakdown of hard constraints, the 100-point weighted scoring model, `NoMatch` handling, and queue ordering.
+
+## Connecting Live Data
+
+See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the `DataProvider` architecture, `/api/*` endpoint schemas, and where to plug in REST, HL7 FHIR/ADT feeds, or WebSockets/SSE.
+
+## Accessibility Notes
+
+- **Contrast & Typography:** Palette anchored to `#433878` with WCAG AA text/background pairings, `16px` base Figtree body text, and `tabular-nums` for metrics and IDs.
+- **Status & Focus:** Status badges always pair an icon with text; all interactive controls have visible `:focus-visible` rings, real `<label>` elements, and `44px` minimum mobile touch targets.
+- **Motion & Live Regions:** Animations are `150–300ms` (`opacity` / `transform` only) and disabled under `prefers-reduced-motion: reduce`; `aria-live="polite"` is reserved for meaningful updates.
+
+## Deploying to Vercel
+
+1. Push the repository to GitHub/GitLab/Bitbucket and import it into Vercel.
+2. Set the **Root Directory** to the project folder (where `package.json` lives).
+3. Add environment variables in **Project Settings → Environment Variables** (`NEXT_PUBLIC_DATA_SOURCE=demo`, `MAINTENANCE_MODE=false`, a strong random `DEMO_SESSION_SECRET`, and optionally `GEMINI_ENABLED` + `GEMINI_API_KEY`).
+4. Deploy with the default Next.js build settings (`npm run build`).
+
+## Known Limitations
+
+- **Demo persistence:** In `demo` mode, mutations (`allocate`, `release`, `addPatient`) are stored in browser `sessionStorage` and reset via `"Reset demo data"` or when the tab closes.
+- **Stateless API routes:** `/api/beds`, `/api/patients`, and `/api/allocations` return seed/echo payloads in demo mode because serverless functions do not share memory; connect a database or EHR backend for persistent multi-user state.
+- **No real clinical or SSO integration:** Demo authentication uses a single non-production account behind `AuthProvider`.
