@@ -124,12 +124,12 @@ export function DepartmentOccupancy({ beds }: { beds: Bed[] }) {
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-border-subtle text-ink-muted">
-                  <th className="py-2.5 pr-4 font-semibold">Department</th>
-                  <th className="px-3 py-2.5 font-semibold">Occupied</th>
-                  <th className="px-3 py-2.5 font-semibold">Available</th>
-                  <th className="px-3 py-2.5 font-semibold">Cleaning</th>
-                  <th className="px-3 py-2.5 font-semibold">Occupancy</th>
-                  <th className="py-2.5 pl-3 font-semibold">Status</th>
+                  <th scope="col" className="py-2.5 pr-4 font-semibold">Department</th>
+                  <th scope="col" className="px-3 py-2.5 font-semibold">Occupied</th>
+                  <th scope="col" className="px-3 py-2.5 font-semibold">Available</th>
+                  <th scope="col" className="px-3 py-2.5 font-semibold">Cleaning</th>
+                  <th scope="col" className="px-3 py-2.5 font-semibold">Occupancy</th>
+                  <th scope="col" className="py-2.5 pl-3 font-semibold">Status</th>
                 </tr>
               </thead>
               <tbody>

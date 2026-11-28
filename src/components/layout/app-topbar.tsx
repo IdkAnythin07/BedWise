@@ -109,7 +109,7 @@ export function AppTopbar() {
                     }}
                     aria-label="Reset demo data"
                     className={cn(
-                      "inline-flex min-h-8 items-center gap-1 rounded-full bg-surface-card px-2.5 py-1 text-xs font-semibold text-info-ink shadow-soft hover:bg-surface-subtle cursor-pointer",
+                      "inline-flex min-h-11 sm:min-h-8 items-center gap-1 rounded-full bg-surface-card px-2.5 py-1 text-xs font-semibold text-info-ink shadow-soft hover:bg-surface-subtle cursor-pointer",
                       motionClasses.interactive,
                     )}
                   >
@@ -140,7 +140,7 @@ export function AppTopbar() {
               <ChevronDown
                 aria-hidden="true"
                 className={cn(
-                  "h-4 w-4 text-ink-muted transition-transform duration-150",
+                  "h-4 w-4 text-ink-muted transition-transform duration-150 ease-out motion-reduce:transition-none",
                   userMenuOpen && "rotate-180",
                 )}
               />

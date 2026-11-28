@@ -324,8 +324,9 @@ export function StyleguideShowcase() {
             </Card>
 
             <ImageSlot
-              alt="Calm pulse graphic placeholder for licensed photography"
-              credit="Add licensed image credit here"
+              src="/images/pexels-contact-me-923323219715-262056873-13176452.jpg"
+              alt="Calm interior space for non-clinical empty states"
+              credit="Pexels (see public/images/CREDITS.md)"
             />
           </div>
 

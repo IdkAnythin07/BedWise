@@ -35,8 +35,9 @@ export default function NotFoundPage() {
       </div>
 
       <ImageSlot
-        alt="Calm corridor or hospital lounge placeholder for 404 page"
-        credit="Add licensed image credit here"
+        src="/images/pexels-stephentcandrews-9765437.jpg"
+        alt="Quiet indoor architectural hallway"
+        credit="Stephen Andrews on Pexels (see public/images/CREDITS.md)"
         className="w-full max-w-md"
       />
 

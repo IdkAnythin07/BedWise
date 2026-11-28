@@ -189,7 +189,7 @@ export function PatientsView() {
                         chip.key as keyof typeof PATIENT_FILTER_DEFAULTS,
                       )
                     }
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border-default bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-primary hover:bg-brand-tint cursor-pointer"
+                    className="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border border-border-default bg-surface-subtle px-3 py-1 text-xs font-medium text-ink-primary hover:bg-brand-tint cursor-pointer"
                   >
                     <span>
                       {chip.label}: {chip.value}
@@ -272,14 +272,14 @@ export function PatientsView() {
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-border-subtle bg-surface-subtle/60 text-ink-muted">
-                    <th className="px-4 py-3 font-semibold">Patient ID</th>
-                    <th className="px-4 py-3 font-semibold">Priority</th>
-                    <th className="px-4 py-3 font-semibold">Department</th>
-                    <th className="px-4 py-3 font-semibold">Care needed</th>
-                    <th className="px-4 py-3 font-semibold">Isolation</th>
-                    <th className="px-4 py-3 font-semibold">Waiting</th>
-                    <th className="px-4 py-3 font-semibold">Status</th>
-                    <th className="px-4 py-3 font-semibold text-right">
+                    <th scope="col" className="px-4 py-3 font-semibold">Patient ID</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Priority</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Department</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Care needed</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Isolation</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Waiting</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Status</th>
+                    <th scope="col" className="px-4 py-3 font-semibold text-right">
                       Details
                     </th>
                   </tr>

@@ -29,12 +29,17 @@ export function CardHeader({
   );
 }
 
+export interface CardTitleProps extends HTMLAttributes<HTMLHeadingElement> {
+  as?: "h2" | "h3" | "h4";
+}
+
 export function CardTitle({
+  as: Tag = "h2",
   className,
   ...props
-}: HTMLAttributes<HTMLHeadingElement>) {
+}: CardTitleProps) {
   return (
-    <h3
+    <Tag
       className={cn(
         "text-lg font-semibold leading-snug tracking-tight text-ink-primary",
         className,
