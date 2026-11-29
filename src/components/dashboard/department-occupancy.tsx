@@ -121,15 +121,15 @@ export function DepartmentOccupancy({ beds }: { beds: Bed[] }) {
           <EmptyState />
         ) : viewAsTable ? (
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
+            <table className="w-full border-collapse text-left text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-border-subtle text-ink-muted">
-                  <th scope="col" className="py-2.5 pr-4 font-semibold">Department</th>
-                  <th scope="col" className="px-3 py-2.5 font-semibold">Occupied</th>
-                  <th scope="col" className="px-3 py-2.5 font-semibold">Available</th>
-                  <th scope="col" className="px-3 py-2.5 font-semibold">Cleaning</th>
-                  <th scope="col" className="px-3 py-2.5 font-semibold">Occupancy</th>
-                  <th scope="col" className="py-2.5 pl-3 font-semibold">Status</th>
+                  <th scope="col" className="py-2.5 pr-2 font-semibold">Department</th>
+                  <th scope="col" className="px-2 py-2.5 font-semibold whitespace-nowrap">Occupied</th>
+                  <th scope="col" className="px-2 py-2.5 font-semibold whitespace-nowrap">Available</th>
+                  <th scope="col" className="hidden sm:table-cell px-2 py-2.5 font-semibold whitespace-nowrap">Cleaning</th>
+                  <th scope="col" className="px-2 py-2.5 font-semibold whitespace-nowrap">Occ.</th>
+                  <th scope="col" className="py-2.5 pl-2 font-semibold">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -138,23 +138,26 @@ export function DepartmentOccupancy({ beds }: { beds: Bed[] }) {
                     key={dept.id}
                     className="border-b border-border-subtle/70 last:border-b-0"
                   >
-                    <td className="py-3 pr-4 font-medium text-ink-primary">
+                    <td className="py-3 pr-2 font-medium text-ink-primary">
                       {dept.name}
                     </td>
-                    <td className="tabular-data px-3 py-3 text-ink-primary">
-                      {dept.occupied} / {dept.total}
+                    <td className="tabular-data px-2 py-3 text-ink-primary whitespace-nowrap">
+                      {dept.occupied}/{dept.total}
                     </td>
-                    <td className="tabular-data px-3 py-3 text-ink-primary">
+                    <td className="tabular-data px-2 py-3 text-ink-primary whitespace-nowrap">
                       {dept.available}
                     </td>
-                    <td className="tabular-data px-3 py-3 text-ink-muted">
+                    <td className="tabular-data hidden sm:table-cell px-2 py-3 text-ink-muted whitespace-nowrap">
                       {dept.cleaning}
                     </td>
-                    <td className="tabular-data px-3 py-3 font-semibold text-ink-primary">
+                    <td className="tabular-data px-2 py-3 font-semibold text-ink-primary whitespace-nowrap">
                       {dept.occupancyPct}%
                     </td>
-                    <td className="py-3 pl-3">
-                      <Badge variant={dept.statusVariant}>
+                    <td className="py-3 pl-2">
+                      <Badge
+                        variant={dept.statusVariant}
+                        className="min-w-28 justify-center whitespace-nowrap"
+                      >
                         {dept.statusLabel}
                       </Badge>
                     </td>

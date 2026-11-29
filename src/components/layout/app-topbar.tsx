@@ -168,7 +168,6 @@ export function AppTopbar() {
                     <button
                       role="menuitem"
                       type="submit"
-                      onClick={() => setUserMenuOpen(false)}
                       className={cn(
                         "flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary cursor-pointer",
                         motionClasses.interactive,

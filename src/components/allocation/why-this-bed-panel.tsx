@@ -149,7 +149,7 @@ export function WhyThisBedPanel({
       <CardContent className="flex flex-col gap-5">
         <section className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface-subtle/60 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <Input
                 label="Optional question about this ranking"
                 placeholder="e.g. Why not an ICU bed?"
@@ -162,6 +162,7 @@ export function WhyThisBedPanel({
               loading={explaining}
               loadingLabel="Taking your pulse..."
               onClick={() => void handleExplain()}
+              className="w-full shrink-0 sm:w-auto"
             >
               <Sparkles aria-hidden="true" className="h-4 w-4" />
               <span>Explain in plain language</span>

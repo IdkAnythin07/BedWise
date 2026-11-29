@@ -20,7 +20,7 @@ import {
   toast,
 } from "@/components/ui";
 import { DEMO_DEPARTMENTS } from "@/data/demo";
-import type { SanitizedParsedNote } from "@/lib/ai/schemas";
+import { ALLOWED_AGE_GROUPS, type SanitizedParsedNote } from "@/lib/ai/schemas";
 import { dataProvider } from "@/lib/data";
 import type { CareRequirement, IsolationType, Priority } from "@/types";
 
@@ -92,6 +92,7 @@ export function NewAdmissionDialog() {
       }
 
       const ext = data.extracted;
+      if (ext.ageGroup) setAgeGroup(ext.ageGroup);
       if (ext.departmentId) setDepartmentId(ext.departmentId);
       if (ext.isolation) setIsolation(ext.isolation);
       if (ext.requiredCare.length > 0) setRequiredCare(ext.requiredCare);
@@ -175,7 +176,7 @@ export function NewAdmissionDialog() {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>New admission request</DialogTitle>
           <DialogDescription>
@@ -237,6 +238,12 @@ export function NewAdmissionDialog() {
                 <p className="font-semibold text-warning-ink">
                   AI-suggested, please verify:
                 </p>
+                {aiSuggested.ageGroupEvidence ? (
+                  <p>
+                    Age group ({aiSuggested.ageGroup}): &ldquo;
+                    {aiSuggested.ageGroupEvidence}&rdquo;
+                  </p>
+                ) : null}
                 {aiSuggested.departmentEvidence ? (
                   <p>
                     Department ({aiSuggested.departmentId?.toUpperCase()}): &ldquo;
@@ -285,19 +292,14 @@ export function NewAdmissionDialog() {
               label="Age group"
               value={ageGroup}
               onChange={(e) => setAgeGroup(e.target.value)}
-              options={[
-                { value: "20–29", label: "20–29" },
-                { value: "30–39", label: "30–39" },
-                { value: "40–49", label: "40–49" },
-                { value: "50–59", label: "50–59" },
-                { value: "60–69", label: "60–69" },
-                { value: "70–79", label: "70–79" },
-                { value: "80+", label: "80+" },
-              ]}
+              options={ALLOWED_AGE_GROUPS.map((group) => ({
+                value: group,
+                label: group,
+              }))}
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <Select
               label="Priority"
               value={priority}
@@ -308,15 +310,6 @@ export function NewAdmissionDialog() {
                 { value: "P3", label: "P3 Standard" },
                 { value: "P4", label: "P4 Routine" },
               ]}
-            />
-            <Select
-              label="Department needed"
-              value={departmentId}
-              onChange={(e) => setDepartmentId(e.target.value)}
-              options={DEMO_DEPARTMENTS.map((d) => ({
-                value: d.id,
-                label: d.name,
-              }))}
             />
             <Select
               label="Isolation need"
@@ -330,6 +323,16 @@ export function NewAdmissionDialog() {
               ]}
             />
           </div>
+
+          <Select
+            label="Department needed"
+            value={departmentId}
+            onChange={(e) => setDepartmentId(e.target.value)}
+            options={DEMO_DEPARTMENTS.map((d) => ({
+              value: d.id,
+              label: d.name,
+            }))}
+          />
 
           <fieldset className="rounded-xl border border-border-subtle p-3">
             <legend className="px-1 text-sm font-medium text-ink-secondary">

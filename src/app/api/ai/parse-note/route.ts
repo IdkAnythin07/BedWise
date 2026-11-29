@@ -29,7 +29,11 @@ export async function POST(request: Request) {
 
     const result = await parseAdmissionNoteWithGemini(parsed.data.note);
     return NextResponse.json(result);
-  } catch {
+  } catch (err) {
+    console.warn(
+      "[BedWise AI] Parse-note failed:",
+      err instanceof Error ? err.message : "Unknown error",
+    );
     return NextResponse.json(
       {
         error:

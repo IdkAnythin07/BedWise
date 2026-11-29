@@ -32,10 +32,14 @@ This document explains every technology in BedWise, why it was chosen, its exact
 ## 2. Styling & Design System
 
 ### Tailwind CSS `4.3.3` + `@tailwindcss/turbopack`
-- **Role:** Utility-first CSS engine configured via CSS-first `@theme inline` in `src/app/globals.css`.
+- **Role:** Utility-first CSS engine configured via CSS-first `@theme inline` and `@custom-variant dark (&:where(.dark, .dark *))` in `src/app/globals.css`.
 - **How it is used in BedWise:**
-  - **Design Tokens:** Brand colours (`#433878`, `#7E60BF`, `#E4B1F0`, `#FFE1FF`), plum-tinted neutral ink/surface/border scales, soft shadows, and semantic status tokens (`available`, `occupied`, `cleaning`, `reserved`, `warning`, `critical`, `success`, `info`) are defined as CSS custom properties and mapped into Tailwind utilities.
-  - **Accessibility Rules in CSS:** Global `:focus-visible` outline (`2px solid var(--focus-ring)`), `.tabular-data` (`font-variant-numeric: tabular-nums`), and `@media (prefers-reduced-motion: reduce)` disabling animations/transitions globally.
+  - **Design Tokens:** Light theme (`#433878`, `#7E60BF`, `#E4B1F0`, `#FFE1FF`) and **"Midnight Orchid" dark default** (`#150F26`, `#1E1535`, `#281D45`, `#100B1D`, `#FFE1FF`, `#F1DDF7`, `#E4B1F0`) define every surface, ink, border, focus ring, and semantic status token (`available`, `occupied`, `cleaning`, `reserved`, `warning`, `critical`, `success`, `info`) as plain hex CSS custom properties—no `dark:` utility classes in components.
+  - **Accessibility Rules in CSS:** Global `:focus-visible` outline (`2px solid var(--focus-ring)` with `2px` offset), `.tabular-data` (`font-variant-numeric: tabular-nums`), `color-scheme` per theme, and `@media (prefers-reduced-motion: reduce)` disabling animations/transitions globally.
+
+### `next-themes` `^0.4.6`
+- **Role:** Hydration-safe theme management (`attribute="class"`, `defaultTheme="dark"`, `enableSystem={false}`, `disableTransitionOnChange`) mounted in `src/components/theme/theme-provider.tsx`, which also syncs `<meta name="theme-color">`.
+- **Theme Switcher (`ThemeToggle`):** `src/components/ui/theme-toggle.tsx` renders an accessible `<button>` (`44px` target, `"Switch to light theme"` / `"Switch to dark theme"`, Radix tooltip) in the top bar and standalone pages (`/login`, `/maintenance`, `404`, `error`, `/styleguide`).
 
 ### `clsx` `^2.1.1` & `tailwind-merge` `^3.7.1`
 - **Role:** Conditional class composition and conflict-free Tailwind class merging via `cn()` in `src/lib/utils/cn.ts`.
@@ -85,7 +89,7 @@ This document explains every technology in BedWise, why it was chosen, its exact
 ## 6. AI Assistance & Schema Validation
 
 ### Official Google Gen AI SDK (`@google/genai` `^3.6.1`)
-- **Role:** Server-side-only integration with `gemini-2.5-flash` for optional plain-language explanations and structured note extraction.
+- **Role:** Server-side-only integration with `gemini-3.5-flash-lite` for optional plain-language explanations and structured note extraction.
 - **Guardrails in `src/lib/ai/gemini.ts`:**
   - `GEMINI_API_KEY` and `GEMINI_ENABLED` are read exclusively on the server; routes `/api/ai/explain` and `/api/ai/parse-note` require a valid demo session cookie.
   - `10s` request timeout and automatic deterministic template fallback (`src/lib/ai/fallback.ts`) when Gemini is disabled, slow, or fails.
@@ -93,7 +97,7 @@ This document explains every technology in BedWise, why it was chosen, its exact
 
 ### Zod `^4.6.7`
 - **Role:** Runtime schema validation and enum sanitization.
-- **How it is used in BedWise:** `src/lib/ai/schemas.ts` validates request payloads (including the 2,000-character note cap) and filters structured AI outputs strictly to `ALLOWED_DEPARTMENT_IDS`, `ALLOWED_CARE_REQUIREMENTS`, and `ALLOWED_ISOLATION_TYPES`, discarding anything outside the enums.
+- **How it is used in BedWise:** `src/lib/ai/schemas.ts` validates request payloads (including the 2,000-character note cap) and filters structured AI outputs strictly to `ALLOWED_DEPARTMENT_IDS`, `ALLOWED_CARE_REQUIREMENTS`, `ALLOWED_ISOLATION_TYPES`, and `ALLOWED_AGE_GROUPS`, discarding anything outside the enums and never extracting priority.
 
 ---
 
@@ -101,11 +105,14 @@ This document explains every technology in BedWise, why it was chosen, its exact
 
 ### Vitest `^5.1.2`
 - **Role:** Fast TypeScript-native unit test runner configured in `vitest.config.mts`.
-- **Test Suites:**
+- **Test Suites (7 files, 24 tests):**
   - `src/lib/allocation/engine.test.ts` — hard constraints, weighted score summation, urgency ranking, `NoMatch`, determinism, and queue sorting.
   - `src/lib/data/demo-provider.test.ts` — seed invariants, edge cases, allocation/release, and demo reset.
   - `src/lib/auth/session.test.ts` — HMAC session signing and tamper rejection.
-  - `src/lib/ai/ai.test.ts` — Zod validation, enum filtering, and offline fallback explainer.
+  - `src/lib/auth/demo-auth.test.ts` — demo credential validation and error handling.
+  - `src/lib/ai/ai.test.ts` — Zod validation, enum filtering (`departmentId`, `requiredCare`, `isolation`, `ageGroup`), and offline fallback explainer.
+  - `src/lib/theme/contrast.test.ts` — automated WCAG AA contrast checks (`>= 4.5:1` text, `>= 3.0:1` UI/icons) for both light and dark tokens.
+  - `src/components/dashboard/time-format.test.ts` — relative timestamp and wait-duration formatting.
 
 ### ESLint `^9` (`eslint-config-next` `16.4.6`)
 - **Role:** Enforces Next.js Core Web Vitals, React Hooks rules, and TypeScript lint rules via `eslint.config.mjs`.

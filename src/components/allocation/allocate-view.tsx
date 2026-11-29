@@ -297,7 +297,7 @@ export function AllocateView() {
                     />
 
                     {activeRecommendation && activeBed ? (
-                      <div className="grid gap-6 xl:grid-cols-2">
+                      <div className="flex flex-col gap-6">
                         <WhyThisBedPanel
                           patient={selectedPatient}
                           recommendation={activeRecommendation}

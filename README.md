@@ -18,9 +18,9 @@ AI-assisted hospital bed allocation decision-support prototype.
 | Layer | Technologies |
 | --- | --- |
 | **Framework & Runtime** | Next.js `16.4.6` (App Router, Turbopack, `src/proxy.ts`), React `19.3.0`, TypeScript `^5` (strict mode) |
-| **Styling & Typography** | Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`, `@theme inline`), `next/font/google` (`Figtree`, `JetBrains Mono`), `clsx`, `tailwind-merge` |
+| **Styling & Typography** | Tailwind CSS `4.3.3` (`@tailwindcss/turbopack`, `@theme inline`), `next-themes` (`defaultTheme="dark"`), `next/font/google` (`Figtree`, `JetBrains Mono`), `clsx`, `tailwind-merge` |
 | **Accessible UI & Icons** | Radix UI (`@radix-ui/react-dialog`, `@radix-ui/react-tabs`, `@radix-ui/react-tooltip`), Sonner `^2.0.8`, Lucide React `^1.83.0` |
-| **AI & Schema Validation** | Official Google Gen AI SDK (`@google/genai` `^3.6.1`, `gemini-2.5-flash`), Zod `^4.6.7` |
+| **AI & Schema Validation** | Official Google Gen AI SDK (`@google/genai` `^3.6.1`, `gemini-3.5-flash-lite`), Zod `^4.6.7` |
 | **Auth & Security** | Web Crypto API (`HMAC-SHA256` signed HTTP-only cookies), Next.js Server Actions, `next.config.ts` security & `noindex` headers |
 | **Testing & Quality** | Vitest `^5.1.2`, ESLint `^9` (`eslint-config-next` `16.4.6`), TypeScript `tsc --noEmit` |
 | **Deployment** | Vercel (serverless-compatible client `sessionStorage` demo store + stateless `/api/*` adapters) |
@@ -89,6 +89,7 @@ src/
 │   ├── auth/                 # AuthProvider interface & signed demo session
 │   ├── data/                 # DataProvider interface, demo/live adapters, hooks
 │   ├── motion/               # Reduced-motion-aware helpers
+│   ├── theme/                # WCAG contrast test suite
 │   └── utils/                # cn() & URL-synced useFilters() hook
 ├── types/                    # Shared domain types
 └── data/demo/                # Deterministic fictional seed dataset
@@ -107,7 +108,7 @@ See [docs/INTEGRATION.md](docs/INTEGRATION.md) for the `DataProvider` architectu
 
 ## Accessibility Notes
 
-- **Contrast & Typography:** Palette anchored to `#433878` with WCAG AA text/background pairings, `16px` base Figtree body text, and `tabular-nums` for metrics and IDs.
+- **Contrast & Typography:** "Midnight Orchid" dark default (`#150F26` / `#1E1535` / `#281D45`) and light mode (`#FCF9FE` / `#FFFFFF`) with WCAG AA text/background pairings verified in `src/lib/theme/contrast.test.ts`, `16px` base Figtree body text, and `tabular-nums` for metrics and IDs.
 - **Status & Focus:** Status badges always pair an icon with text; all interactive controls have visible `:focus-visible` rings, real `<label>` elements, and `44px` minimum mobile touch targets.
 - **Motion & Live Regions:** Animations are `150–300ms` (`opacity` / `transform` only) and disabled under `prefers-reduced-motion: reduce`; `aria-live="polite"` is reserved for meaningful updates.
 

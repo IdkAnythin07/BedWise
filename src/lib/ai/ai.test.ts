@@ -31,6 +31,8 @@ describe("AI schemas, enum filtering, and fallback explainer", () => {
       ],
       isolation: "biohazard_invalid",
       isolationEvidence: "special room",
+      ageGroup: "10-19",
+      ageGroupEvidence: "teenager",
     });
 
     expect(result.departmentId).toBeNull();
@@ -41,6 +43,8 @@ describe("AI schemas, enum filtering, and fallback explainer", () => {
     ]);
     expect(result.isolation).toBeNull();
     expect(result.isolationEvidence).toBeNull();
+    expect(result.ageGroup).toBeNull();
+    expect(result.ageGroupEvidence).toBeNull();
   });
 
   it("preserves valid enum values in sanitizeParsedNote", () => {
@@ -51,11 +55,14 @@ describe("AI schemas, enum filtering, and fallback explainer", () => {
       careEvidence: [{ care: "ventilator", quote: "non-invasive ventilation" }],
       isolation: "droplet",
       isolationEvidence: "droplet precautions",
+      ageGroup: "60–69",
+      ageGroupEvidence: "69 year old",
     });
 
     expect(result.departmentId).toBe("resp");
     expect(result.requiredCare).toEqual(["ventilator", "monitor"]);
     expect(result.isolation).toBe("droplet");
+    expect(result.ageGroup).toBe("60–69");
   });
 
   it("builds a 3 to 5 sentence fallback explanation from factors", () => {

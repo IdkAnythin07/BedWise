@@ -84,8 +84,8 @@ export function PatientQueuePicker({
                     className={cn(
                       "flex min-h-11 w-full flex-col gap-2 rounded-2xl border p-3.5 text-left transition-colors cursor-pointer",
                       isSelected
-                        ? "border-brand-primary bg-brand-tint/45 shadow-soft"
-                        : "border-border-subtle bg-surface-card hover:bg-surface-subtle/70",
+                        ? "border-brand-primary bg-surface-raised shadow-soft"
+                        : "border-border-subtle bg-surface-sunken/60 hover:bg-surface-raised/50",
                     )}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -94,14 +94,13 @@ export function PatientQueuePicker({
                       </span>
                       <PriorityBadge priority={patient.priority} />
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-                      <span>Dept: {patient.preferredDepartmentId.toUpperCase()}</span>
-                      <span>·</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
                       <span className="tabular-data">
-                        Wait {formatWaitDuration(patient.waitingSince, referenceMs)}
+                        Dept: {patient.preferredDepartmentId.toUpperCase()} · Wait{" "}
+                        {formatWaitDuration(patient.waitingSince, referenceMs)}
                       </span>
                       {patient.isolation !== "none" ? (
-                        <Badge variant="warning" className="px-2 py-0.5 text-xs">
+                        <Badge variant="warning" className="px-2 py-0.5 text-xs capitalize">
                           {patient.isolation}
                         </Badge>
                       ) : null}

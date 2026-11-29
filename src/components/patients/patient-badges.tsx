@@ -15,9 +15,12 @@ const priorityLabelMap: Record<Priority, string> = {
   P4: "P4 Routine",
 };
 
+const PRIORITY_UNIFORM_CLASS = "min-w-32 justify-center whitespace-nowrap";
+const STATUS_UNIFORM_CLASS = "min-w-28 justify-center whitespace-nowrap";
+
 export function PriorityBadge({ priority }: { priority: Priority }) {
   return (
-    <Badge variant={priorityVariantMap[priority]}>
+    <Badge variant={priorityVariantMap[priority]} className={PRIORITY_UNIFORM_CLASS}>
       {priorityLabelMap[priority]}
     </Badge>
   );
@@ -26,10 +29,22 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
 export function PatientStatusBadge({ status }: { status: PatientStatus }) {
   switch (status) {
     case "pending":
-      return <Badge variant="warning">Pending</Badge>;
+      return (
+        <Badge variant="warning" className={STATUS_UNIFORM_CLASS}>
+          Pending
+        </Badge>
+      );
     case "admitted":
-      return <Badge variant="available">Admitted</Badge>;
+      return (
+        <Badge variant="available" className={STATUS_UNIFORM_CLASS}>
+          Admitted
+        </Badge>
+      );
     case "discharged":
-      return <Badge variant="info">Discharged</Badge>;
+      return (
+        <Badge variant="info" className={STATUS_UNIFORM_CLASS}>
+          Discharged
+        </Badge>
+      );
   }
 }

@@ -27,6 +27,16 @@ export const ALLOWED_ISOLATION_TYPES = [
   "airborne",
 ] as const;
 
+export const ALLOWED_AGE_GROUPS = [
+  "20–29",
+  "30–39",
+  "40–49",
+  "50–59",
+  "60–69",
+  "70–79",
+  "80+",
+] as const;
+
 export const ExplainFactorSchema = z.object({
   label: z.string().max(80),
   kind: z.enum(["constraint", "score"]),
@@ -76,6 +86,8 @@ const RawParsedNoteSchema = z.object({
     .default([]),
   isolation: z.string().nullable().optional(),
   isolationEvidence: z.string().max(300).nullable().optional(),
+  ageGroup: z.string().nullable().optional(),
+  ageGroupEvidence: z.string().max(300).nullable().optional(),
 });
 
 export interface SanitizedParsedNote {
@@ -85,11 +97,14 @@ export interface SanitizedParsedNote {
   careEvidence: Array<{ care: CareRequirement; quote: string }>;
   isolation: IsolationType | null;
   isolationEvidence: string | null;
+  ageGroup: (typeof ALLOWED_AGE_GROUPS)[number] | null;
+  ageGroupEvidence: string | null;
 }
 
 const deptSet = new Set<string>(ALLOWED_DEPARTMENT_IDS);
 const careSet = new Set<string>(ALLOWED_CARE_REQUIREMENTS);
 const isoSet = new Set<string>(ALLOWED_ISOLATION_TYPES);
+const ageSet = new Set<string>(ALLOWED_AGE_GROUPS);
 
 /**
  * Validate raw model JSON with Zod and discard any values outside
@@ -120,6 +135,11 @@ export function sanitizeParsedNote(raw: unknown): SanitizedParsedNote {
       ? (parsed.isolation as IsolationType)
       : null;
 
+  const ageGroup =
+    parsed.ageGroup && ageSet.has(parsed.ageGroup)
+      ? (parsed.ageGroup as (typeof ALLOWED_AGE_GROUPS)[number])
+      : null;
+
   return {
     departmentId,
     departmentEvidence: departmentId ? (parsed.departmentEvidence ?? null) : null,
@@ -127,5 +147,7 @@ export function sanitizeParsedNote(raw: unknown): SanitizedParsedNote {
     careEvidence,
     isolation,
     isolationEvidence: isolation ? (parsed.isolationEvidence ?? null) : null,
+    ageGroup,
+    ageGroupEvidence: ageGroup ? (parsed.ageGroupEvidence ?? null) : null,
   };
 }

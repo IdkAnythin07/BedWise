@@ -129,7 +129,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium leading-none whitespace-nowrap",
+        "inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium leading-snug",
         style.container,
         className,
       )}

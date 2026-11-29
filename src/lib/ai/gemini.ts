@@ -1,6 +1,7 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { buildFallbackExplanation } from "./fallback";
 import {
+  ALLOWED_AGE_GROUPS,
   ALLOWED_CARE_REQUIREMENTS,
   ALLOWED_DEPARTMENT_IDS,
   ALLOWED_ISOLATION_TYPES,
@@ -9,14 +10,13 @@ import {
   type SanitizedParsedNote,
 } from "./schemas";
 
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const TIMEOUT_MS = 10_000;
 
 export function isGeminiConfigured(): boolean {
-  return (
-    process.env.GEMINI_ENABLED === "true" &&
-    Boolean(process.env.GEMINI_API_KEY?.trim())
-  );
+  const enabled = process.env.GEMINI_ENABLED?.trim().toLowerCase() === "true";
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  return enabled && Boolean(apiKey) && apiKey !== "change-me";
 }
 
 function withTimeout<T>(promise: Promise<T>, ms = TIMEOUT_MS): Promise<T> {
@@ -69,7 +69,7 @@ export async function explainRecommendationWithGemini(
             "Do NOT add any facts not present in the input. Do NOT give clinical advice. " +
             "NEVER suggest a different bed than the engine ranked.",
           temperature: 0.2,
-          maxOutputTokens: 280,
+          maxOutputTokens: 400,
         },
       }),
     );
@@ -83,7 +83,11 @@ export async function explainRecommendationWithGemini(
     }
 
     return { explanation: text, source: "gemini" };
-  } catch {
+  } catch (err) {
+    console.warn(
+      "[BedWise AI] Explain fallback triggered:",
+      err instanceof Error ? err.message : "Unknown error",
+    );
     return {
       explanation: buildFallbackExplanation(input),
       source: "fallback",
@@ -108,6 +112,8 @@ export async function parseAdmissionNoteWithGemini(
         careEvidence: [],
         isolation: null,
         isolationEvidence: null,
+        ageGroup: null,
+        ageGroupEvidence: null,
       },
       source: "unavailable",
     };
@@ -158,6 +164,12 @@ export async function parseAdmissionNoteWithGemini(
               enum: [...ALLOWED_ISOLATION_TYPES],
             },
             isolationEvidence: { type: Type.STRING, nullable: true },
+            ageGroup: {
+              type: Type.STRING,
+              nullable: true,
+              enum: [...ALLOWED_AGE_GROUPS],
+            },
+            ageGroupEvidence: { type: Type.STRING, nullable: true },
           },
           required: ["requiredCare", "careEvidence"],
         },
