@@ -6,8 +6,8 @@ BedWise routes all reads, mutations, and live-update subscriptions through the `
 
 Set `NEXT_PUBLIC_DATA_SOURCE` in `.env.local`:
 
-- `demo` (default): Uses `demoProvider` (`src/lib/data/demo-provider.ts`), which seeds ~120 beds, 8 departments, ~30 pseudonymous patients, alerts, and recent activity into `sessionStorage` (`bedwise.demo.state.v1`).
-- `live`: Uses `liveProvider` (`src/lib/data/live-provider.ts`), which calls `/api/*` endpoints.
+- `demo` (default): Uses `demoProvider` (`src/lib/data/demo-provider.ts`), which seeds ~126 beds, 8 departments, ~30 pseudonymous patients, alerts, and recent activity into `sessionStorage` (`bedwise.demo.state.v1`). No network calls are made.
+- `live`: Uses `liveProvider` (`src/lib/data/live-provider.ts`), which calls `/api/*` endpoints backed by Supabase per-session demo workspaces (see [docs/SUPABASE.md](SUPABASE.md)), or falls back to `demoProvider` with a visible banner if Supabase is unreachable and `ALLOW_DEMO_FALLBACK=true`.
 
 > **Important:** BedWise is decision support only. All patient identifiers must remain pseudonymous (e.g. `DP-1042`) in client payloads.
 
@@ -24,7 +24,10 @@ All domain types are defined in `src/types/domain.ts`.
 | `GET` | `/api/activity` | `{ activity: ActivityEvent[] }` |
 | `GET` | `/api/recommendations?patientId=DP-1002` | `{ recommendations: Recommendation[] }` |
 | `GET` | `/api/allocations` | `{ allocations: Allocation[] }` |
-| `POST` | `/api/allocations` | Body: `{ patientId, bedId, confirmedBy, notes?, recommendationScore? }` → `201 { allocation: Allocation }` |
+| `POST` | `/api/allocations` | Body: `{ patientId, bedId, confirmedBy, notes?, recommendationScore? }` → `201 { allocation: Allocation }` or `409 { error, code: "bed_unavailable" }` |
+| `GET` | `/api/snapshot` | `{ departments, beds, patients, activity }` in one workspace-scoped response |
+| `GET` | `/api/health` | Unauthenticated health check: `{ ok, supabaseReachable, allowDemoFallback, code? }` |
+| `POST` | `/api/demo/reset` | Resets only the caller's own Supabase demo workspace |
 
 ## Plugging In a Real Hospital Feed
 

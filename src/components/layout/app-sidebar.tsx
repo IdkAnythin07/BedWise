@@ -62,7 +62,7 @@ export function PrimaryNavLinks({ onNavigate }: { onNavigate?: () => void }) {
                 aria-hidden="true"
                 className={cn(
                   "h-5 w-5 shrink-0",
-                  isActive ? "text-brand-highlight" : "text-brand-accent",
+                  isActive ? "text-ink-on-primary" : "text-brand-accent",
                 )}
               />
               <span>{item.label}</span>

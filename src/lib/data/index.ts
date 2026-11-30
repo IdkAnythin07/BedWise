@@ -8,6 +8,7 @@ export {
 export { demoProvider, simulateDemoTick } from "./demo-provider";
 export { liveProvider } from "./live-provider";
 export {
+  useActiveDataSource,
   useActivity,
   useAlerts,
   useBeds,

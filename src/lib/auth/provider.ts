@@ -2,6 +2,7 @@ export interface AuthSession {
   email: string;
   role: string;
   exp: number;
+  workspaceId?: string;
 }
 
 export interface SignInCredentials {

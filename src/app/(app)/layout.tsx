@@ -1,5 +1,10 @@
 import type { ReactNode } from "react";
-import { AppFooter, AppSidebar, AppTopbar } from "@/components/layout";
+import {
+  AppFooter,
+  AppSidebar,
+  AppTopbar,
+  DataFallbackBanner,
+} from "@/components/layout";
 
 export default function AppShellLayout({ children }: { children: ReactNode }) {
   return (
@@ -15,6 +20,7 @@ export default function AppShellLayout({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AppTopbar />
+        <DataFallbackBanner />
 
         <main
           id="main-content"

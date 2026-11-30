@@ -6,6 +6,13 @@ import { logoutAction } from "@/lib/auth/actions";
 import {
   Badge,
   Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   Sheet,
   SheetContent,
   SheetHeader,
@@ -17,7 +24,7 @@ import {
   TooltipTrigger,
   toast,
 } from "@/components/ui";
-import { dataProvider, getDataSourceMode } from "@/lib/data";
+import { dataProvider, useActiveDataSource } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { motionClasses } from "@/lib/motion";
 import { BrandMark, PrimaryNavLinks } from "./app-sidebar";
@@ -30,7 +37,30 @@ import { TopbarSearch } from "./topbar-search";
 export function AppTopbar() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const menuContainerRef = useRef<HTMLDivElement>(null);
+  const { label: dataSourceLabel } = useActiveDataSource();
+  const isSupabaseCopy = dataSourceLabel === "Supabase demo copy";
+
+  async function handleResetDemo() {
+    setResetting(true);
+    try {
+      await dataProvider.resetDemo?.();
+      setResetDialogOpen(false);
+      toast.success("Sample data reset.", {
+        description: isSupabaseCopy
+          ? "Restored your personal Supabase demo copy."
+          : "Restored initial fictional demo dataset.",
+      });
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not reset demo data.",
+      );
+    } finally {
+      setResetting(false);
+    }
+  }
 
   useEffect(() => {
     if (!userMenuOpen) return;
@@ -95,33 +125,58 @@ export function AppTopbar() {
         <div className="flex items-center gap-2.5 sm:gap-3">
           <div className="inline-flex items-center gap-1 rounded-full border border-info-border bg-info-bg p-0.5 pr-1">
             <Badge variant="info" className="border-0 bg-transparent px-2.5 py-0.5">
-              Sample data
+              {dataSourceLabel}
             </Badge>
-            {getDataSourceMode() === "demo" ? (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      dataProvider.resetDemo?.();
-                      toast.success("Sample data reset.", {
-                        description: "Restored initial fictional demo dataset.",
-                      });
-                    }}
-                    aria-label="Reset demo data"
-                    className={cn(
-                      "inline-flex min-h-11 sm:min-h-8 items-center gap-1 rounded-full bg-surface-card px-2.5 py-1 text-xs font-semibold text-info-ink shadow-soft hover:bg-surface-subtle cursor-pointer",
-                      motionClasses.interactive,
-                    )}
-                  >
-                    <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
-                    <span className="hidden md:inline">Reset demo data</span>
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>Reset demo data</TooltipContent>
-              </Tooltip>
-            ) : null}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  disabled={resetting}
+                  onClick={() => {
+                    if (isSupabaseCopy) {
+                      setResetDialogOpen(true);
+                    } else {
+                      void handleResetDemo();
+                    }
+                  }}
+                  aria-label="Reset demo data"
+                  className={cn(
+                    "inline-flex min-h-11 sm:min-h-8 items-center gap-1 rounded-full bg-surface-card px-2.5 py-1 text-xs font-semibold text-info-ink shadow-soft hover:bg-surface-subtle cursor-pointer disabled:opacity-60",
+                    motionClasses.interactive,
+                  )}
+                >
+                  <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+                  <span className="hidden md:inline">Reset demo data</span>
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>Reset demo data</TooltipContent>
+            </Tooltip>
           </div>
+
+          <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Reset your Supabase demo copy?</DialogTitle>
+                <DialogDescription>
+                  This resets only your personal visitor workspace back to the
+                  initial sample dataset. Other visitors&apos; copies and the
+                  template dataset are not affected.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button variant="outline">Cancel</Button>
+                </DialogClose>
+                <Button
+                  variant="primary"
+                  loading={resetting}
+                  onClick={() => void handleResetDemo()}
+                >
+                  Reset my copy
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
 
           <ThemeToggle />
 

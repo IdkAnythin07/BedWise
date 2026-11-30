@@ -1,7 +1,7 @@
 import type { AuthSession } from "./provider";
 
 export const SESSION_COOKIE_NAME = "bedwise_demo_session";
-const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
+export const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
 
 function getSecret(): string {
   return process.env.DEMO_SESSION_SECRET || "dev-only-change-me";
@@ -41,11 +41,13 @@ async function importHmacKey(secret: string): Promise<CryptoKey> {
 export async function signSessionToken(
   email: string,
   role = "Charge Nurse",
+  workspaceId?: string,
 ): Promise<string> {
   const payload: AuthSession = {
     email,
     role,
     exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+    ...(workspaceId ? { workspaceId } : {}),
   };
   const payloadBytes = new TextEncoder().encode(JSON.stringify(payload));
   const payloadB64 = toBase64Url(payloadBytes);

@@ -45,7 +45,10 @@ Variables in `.env.example`:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_DATA_SOURCE` | `demo` | `demo` (client `sessionStorage` store) or `live` (`/api/*` endpoints) |
+| `NEXT_PUBLIC_DATA_SOURCE` | `demo` | `demo` (default, browser `sessionStorage`) or `live` (optional Supabase `/api/*` backend) |
+| `ALLOW_DEMO_FALLBACK` | `true` | In `live` mode, fall back to browser demo data with a visible banner if Supabase is unreachable |
+| `SUPABASE_URL` | `—` | Optional server-only Supabase project URL (for `live` mode) |
+| `SUPABASE_SECRET_KEY` | `—` | Optional server-only `sb_secret_...` key (never `NEXT_PUBLIC_`) |
 | `MAINTENANCE_MODE` | `false` | Set `true` to redirect all routes to `/maintenance` |
 | `DEMO_SESSION_SECRET` | `change-me` | Server-only HMAC secret for signing the HTTP-only demo session cookie |
 | `GEMINI_ENABLED` | `false` | Server-only flag to enable Gemini explanations and note parsing |

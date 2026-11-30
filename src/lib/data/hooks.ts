@@ -1,9 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { ActivityEvent, Alert, Bed, Patient } from "@/types";
 import { dataProvider, getDataSourceMode } from "./provider";
 import { simulateDemoTick } from "./demo-provider";
+import {
+  getActiveDataSourceLabel,
+  isLiveDemoFallbackActive,
+  subscribeDataSourceChange,
+} from "./live-provider";
 
 export interface QueryState<T> {
   data: T[];
@@ -106,4 +111,25 @@ export function useDemoTicker(enabled = false, intervalMs = 15_000): void {
 
     return () => clearInterval(timer);
   }, [enabled, intervalMs]);
+}
+
+const getServerDataSourceLabel = () =>
+  getDataSourceMode() === "live" ? "Supabase demo copy" : "Browser demo";
+
+/** Returns the active sample-data source label and whether live fallback is active. */
+export function useActiveDataSource(): {
+  label: "Browser demo" | "Supabase demo copy";
+  isFallback: boolean;
+} {
+  const label = useSyncExternalStore(
+    subscribeDataSourceChange,
+    getActiveDataSourceLabel,
+    getServerDataSourceLabel,
+  );
+  const isFallback = useSyncExternalStore(
+    subscribeDataSourceChange,
+    isLiveDemoFallbackActive,
+    () => false,
+  );
+  return { label, isFallback };
 }

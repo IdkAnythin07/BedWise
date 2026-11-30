@@ -13,7 +13,7 @@ Calm, reassuring, trustworthy; not a generic medical template (no red crosses, s
 All data is fictional sample data, labelled "Sample data" in the UI. Pseudonymous patient IDs only (e.g. DP-1042); no real names, no photos of people. No analytics or tracking; noindex.
 
 ## Architecture rules
-- All data goes through a DataProvider interface (demo now, live later via NEXT_PUBLIC_DATA_SOURCE=demo|live).
+- All data goes through a DataProvider interface (demo mode in browser `sessionStorage` is the default and fallback; optional Supabase backend via `NEXT_PUBLIC_DATA_SOURCE=live`).
 - Allocation logic = pure, unit-tested functions in src/lib/allocation; every recommendation carries plain-English reasons.
 - Small, reusable, typed components; concise comments; no dead code.
 

@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LayoutGrid, Table2, X } from "lucide-react";
+import { formatRelativeTime } from "@/components/dashboard";
+import { STATUS_ETA_MINUTES } from "@/lib/allocation/config";
 import {
   Badge,
   Button,
@@ -51,6 +53,14 @@ export function BedsView() {
   });
 
   const [selectedBed, setSelectedBed] = useState<Bed | null>(null);
+  const [referenceMs, setReferenceMs] = useState<number>(() =>
+    Date.parse("2026-11-30T14:00:00.000Z"),
+  );
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReferenceMs(Date.now()));
+    return () => cancelAnimationFrame(id);
+  }, [bedsQuery.data]);
 
   const visibleChips = activeChips.filter((chip) => chip.key !== "view");
 
@@ -259,7 +269,14 @@ export function BedsView() {
                         Rm {bed.room}
                       </span>
                     </div>
-                    <BedStatusBadge status={bed.status} />
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <BedStatusBadge status={bed.status} />
+                      <span className="tabular-data text-xs text-ink-muted">
+                        {bed.status === "cleaning" || bed.status === "reserved"
+                          ? `~${STATUS_ETA_MINUTES[bed.status]}m ETA`
+                          : formatRelativeTime(bed.updatedAt, referenceMs)}
+                      </span>
+                    </div>
                   </button>
                 ))}
               </div>
@@ -284,7 +301,12 @@ export function BedsView() {
                     <BedStatusBadge status={bed.status} />
                   </div>
                   <p className="text-sm text-ink-secondary">
-                    {bed.departmentName} · Room {bed.room}
+                    {bed.departmentName} · Room {bed.room} ·{" "}
+                    <span className="tabular-data text-ink-muted">
+                      {bed.status === "cleaning" || bed.status === "reserved"
+                        ? `~${STATUS_ETA_MINUTES[bed.status]}m ETA`
+                        : `Updated ${formatRelativeTime(bed.updatedAt, referenceMs)}`}
+                    </span>
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {bed.features.map((f) => (
@@ -308,6 +330,7 @@ export function BedsView() {
                     <th scope="col" className="px-4 py-3 font-semibold">Department</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Room</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Status</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Updated / ETA</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Features</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Occupant</th>
                     <th scope="col" className="px-4 py-3 font-semibold text-right">
@@ -332,6 +355,11 @@ export function BedsView() {
                       </td>
                       <td className="px-4 py-3">
                         <BedStatusBadge status={bed.status} />
+                      </td>
+                      <td className="tabular-data px-4 py-3 text-ink-muted whitespace-nowrap">
+                        {bed.status === "cleaning" || bed.status === "reserved"
+                          ? `~${STATUS_ETA_MINUTES[bed.status]}m ETA`
+                          : formatRelativeTime(bed.updatedAt, referenceMs)}
                       </td>
                       <td className="px-4 py-3 text-ink-muted">
                         {bed.features
