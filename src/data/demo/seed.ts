@@ -37,7 +37,7 @@ const DEPARTMENT_SPECS: DepartmentSpec[] = [
   { department: DEMO_DEPARTMENTS[7], count: 10, baseFeatures: ["monitor", "oxygen", "negative_pressure"] },
 ];
 
-const BASE_ISO = "2026-11-28T14:00:00.000Z";
+const BASE_ISO = "2026-11-30T14:00:00.000Z";
 
 function minutesAgo(mins: number): string {
   return new Date(Date.parse(BASE_ISO) - mins * 60_000).toISOString();
