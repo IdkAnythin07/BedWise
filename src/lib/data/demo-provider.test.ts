@@ -7,10 +7,10 @@ describe("demo dataset & demoProvider", () => {
     demoProvider.resetDemo?.();
   });
 
-  it("seeds 8 departments, 120 beds, 30 patients, alerts, and 15 activity events", () => {
+  it("seeds 8 departments, 126 beds, 30 patients, alerts, and 15 activity events", () => {
     const seed = createDemoDataset();
     expect(seed.departments).toHaveLength(8);
-    expect(seed.beds).toHaveLength(120);
+    expect(seed.beds).toHaveLength(126);
     expect(seed.patients).toHaveLength(30);
     expect(seed.patients.filter((p) => p.status === "pending")).toHaveLength(10);
     expect(seed.alerts.length).toBeGreaterThanOrEqual(3);

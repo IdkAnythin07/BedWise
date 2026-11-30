@@ -27,7 +27,7 @@ interface DepartmentSpec {
 }
 
 const DEPARTMENT_SPECS: DepartmentSpec[] = [
-  { department: DEMO_DEPARTMENTS[0], count: 16, baseFeatures: ["monitor", "oxygen", "ventilator"] },
+  { department: DEMO_DEPARTMENTS[0], count: 22, baseFeatures: ["monitor", "oxygen", "ventilator"] },
   { department: DEMO_DEPARTMENTS[1], count: 14, baseFeatures: ["monitor", "oxygen"] },
   { department: DEMO_DEPARTMENTS[2], count: 18, baseFeatures: ["monitor", "oxygen"] },
   { department: DEMO_DEPARTMENTS[3], count: 14, baseFeatures: ["monitor", "oxygen"] },
@@ -37,11 +37,21 @@ const DEPARTMENT_SPECS: DepartmentSpec[] = [
   { department: DEMO_DEPARTMENTS[7], count: 10, baseFeatures: ["monitor", "oxygen", "negative_pressure"] },
 ];
 
-const BASE_ISO = "2026-11-28T14:00:00.000Z";
+const BASE_ISO = "2026-11-30T09:30:00.000Z";
 
 function minutesAgo(mins: number): string {
   return new Date(Date.parse(BASE_ISO) - mins * 60_000).toISOString();
 }
+
+function hashNum(seed: number, max: number): number {
+  let x = seed ^ 0x9e3779b9;
+  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b);
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35);
+  x = x ^ (x >>> 16);
+  return (x >>> 0) % max;
+}
+
+const EXTRA_ICU_FEATURES: CareRequirement[] = ["negative_pressure", "bariatric"];
 
 function buildDemoBeds(): Bed[] {
   const beds: Bed[] = [];
@@ -63,11 +73,6 @@ function buildDemoBeds(): Bed[] {
       }
 
       const hasNegativePressure = features.includes("negative_pressure");
-      const supportsIsolation: IsolationType[] = hasNegativePressure
-        ? ["none", "contact", "droplet", "airborne"]
-        : i % 3 === 0
-          ? ["none", "contact", "droplet"]
-          : ["none", "contact"];
 
       let status: BedStatus;
 
@@ -75,7 +80,35 @@ function buildDemoBeds(): Bed[] {
         // Edge case: ICU nearly full (14 occupied, 1 cleaning, 1 available without airborne)
         if (i <= 14) status = "occupied";
         else if (i === 15) status = "cleaning";
-        else status = "available";
+        else if (i === 16) status = "available";
+        else {
+          // New beds (17-22): randomized statuses and features
+          const statuses: BedStatus[] = [
+            "available",
+            "occupied",
+            "cleaning",
+            "reserved",
+            "out_of_service",
+          ];
+          status = statuses[hashNum(i, statuses.length)];
+          // Random extra features. negative_pressure is only added to out_of_service
+          // beds: any operational bed with negative_pressure + ventilator would satisfy
+          // DP-1001 (airborne + negative_pressure + ventilator) and break the edge case.
+          const extraPool: CareRequirement[] =
+            status === "out_of_service" ? EXTRA_ICU_FEATURES : ["bariatric"];
+          const extraCount = hashNum(i, 3);
+          for (let j = 0; j < extraCount; j++) {
+            const extra = extraPool[hashNum(i * 13 + j, extraPool.length)];
+            if (!features.includes(extra)) features.push(extra);
+          }
+          // Keep ICU availability capped (<= 2 available total) to preserve edge cases
+          if (
+            status === "available" &&
+            beds.filter((b) => b.departmentId === "icu" && b.status === "available").length >= 2
+          ) {
+            status = "occupied";
+          }
+        }
       } else if (hasNegativePressure) {
         // Edge case: zero airborne-isolation (negative_pressure) beds free
         if (i % 4 === 0) status = "cleaning";
@@ -88,6 +121,14 @@ function buildDemoBeds(): Bed[] {
         else if (mod === 3 || mod === 6) status = "cleaning";
         else status = "reserved";
       }
+
+      // Recompute isolation support from final features (available ICU beds may
+      // have had negative_pressure stripped to preserve edge cases)
+      const supportsIsolation: IsolationType[] = features.includes("negative_pressure")
+        ? ["none", "contact", "droplet", "airborne"]
+        : i % 3 === 0
+          ? ["none", "contact", "droplet"]
+          : ["none", "contact"];
 
       beds.push({
         id,
@@ -261,12 +302,17 @@ export function createDemoDataset(): DemoDataset {
   const admitted = buildAdmittedPatients(beds);
   const patients = [...PENDING_PATIENTS, ...admitted];
 
+  const icuBeds = beds.filter((b) => b.departmentId === "icu");
+  const icuOccupied = icuBeds.filter((b) => b.status === "occupied").length;
+  const icuCleaning = icuBeds.filter((b) => b.status === "cleaning").length;
+  const icuAvailable = icuBeds.filter((b) => b.status === "available").length;
+
   const alerts: Alert[] = [
     {
       id: "alert-icu-capacity",
       severity: "critical",
       title: "ICU capacity critically high",
-      message: "14 of 16 Intensive Care beds are occupied (1 cleaning, 1 available).",
+      message: `${icuOccupied} of ${icuBeds.length} Intensive Care beds are occupied (${icuCleaning} cleaning, ${icuAvailable} available).`,
       departmentId: "icu",
       createdAt: minutesAgo(14),
       acknowledged: false,
@@ -313,7 +359,7 @@ export function createDemoDataset(): DemoDataset {
     {
       id: "act-02",
       type: "alert_triggered",
-      summary: "ICU capacity alert raised (14/16 occupied).",
+      summary: `ICU capacity alert raised (${icuOccupied}/${icuBeds.length} occupied).`,
       actor: "Capacity Monitor",
       timestamp: minutesAgo(14),
       departmentId: "icu",
